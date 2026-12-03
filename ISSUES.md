@@ -775,3 +775,25 @@
   - C (新しい型): `#+begin_fig-text` の中に図と説明を続けて書くと，`_quarto/lib/fig-text.lua` が左右の列に組む．左は図 (画像も iframe も同じ幅
     `:width`．既定は列の 90%．iframe の高さは `:ratio`)，右は縦だけのスクロールの箱 (`.scroll-y`) と文字・数式 85% (`:text`)．左右は上下中央．
     `:split "55%"`．画像の頁・iframe の頁・説明が長い頁で図の位置と大きさが同じことを確かめた．samples/org/talk-sample.org に例．
+
+## 要望: 埋め込んだデモから，マウスが外へ出たらキーボードの入力先をスライドに戻したい (2026-12-03)
+- 日付・出所: 2026-12-03，講演の案件
+- 今: iframe のデモの中をクリックする (再生のボタンなど) と，キーボードの入力先がデモに移る．embed-steps.js は入力先がデモにあるときの
+  space・→ をデモの段送りとして扱うので，段送りの無い iframe (`:steps` なし) では space で頁がめくれなくなる．段送りのある iframe でも，
+  マウスを外へ出しても入力先はデモに残る．
+- 望むこと: マウスがデモの外へ出たら，デモの焦点を外して入力先を親 (スライド) に戻す．embed-steps.js に入れれば，写して使うデモすべてで効く．
+- 案 (講演の側で使っている小さなスクリプト):
+  ```js
+  if (window.parent && window.parent !== window) {
+    document.documentElement.addEventListener('mouseleave', function () {
+      try { document.activeElement && document.activeElement.blur && document.activeElement.blur(); } catch (e) {}
+      try { window.blur(); } catch (e) {}
+      try { window.parent.focus(); } catch (e) {}
+    });
+  }
+  ```
+- 確かめ方: 親の頁に iframe でデモを置き，デモの中をクリックして space (デモが受け取る)，マウスを外へ出して space (親が受け取る)．
+  講演の側では Playwright でこの順に押して確かめた (デモの中: 親のキー 0 回，外へ出した後: 1 回)．
+- 詳しくは _meta (to-ox-quarto.org)．
+- 済 (2026-12-03，ox-quarto の拡張): `_quarto/lib/embed-steps.js` に入れた (`:steps` の有無によらず効く)．文字を打つ欄 (text の input・textarea など) に
+  焦点があるときは戻さない．デモに写した embed-steps.js を新しいものに替えれば，講演の側の embed-focus.js は外せる．

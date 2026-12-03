@@ -9,6 +9,8 @@
  *   - 親 (スライド) から {channel: 'oxq-demo', type: 'step', dir} を受けたら ack を返して一段進め，進めなかったら {type: 'edge', dir} を返す
  *     (親が頁を送る)．{type: 'enter', at: 'start' | 'end'} で最初か最後の段へ．読み込んだら {type: 'ready'}．
  *   - 図の中をクリックしてキーの焦点がデモにあっても，→ ← (PageDown / PageUp，スペース) は同じ動き (端なら親に頁送りを頼む)．
+ *   - マウスがデモの外へ出たら，デモの焦点を外してキーの入力先を親 (スライド) に戻す (2026-12-03)．デモの中のボタンを押したあとも
+ *     space・→ で頁が送れる (:steps の無い iframe でも効く)．文字を打つ欄 (input の文字・数・textarea など) に焦点があるときは戻さない．
  *   - ?embed で開いたときは <html> に class "embed" を付ける (帯やボタンを隠す CSS はデモの側で html.embed … と書く)．
  *   - window.embedCaption(文) で図の上に一行の題の欄を出せる (段の題など．?embed のときだけ)．
  * 埋め込まれていない (単独で開いた) ときは何もしない (embedCaption は何もしない関数)．
@@ -56,6 +58,20 @@
     e.preventDefault(); e.stopImmediatePropagation();
     step(dir);
   }, true);
+  // マウスがデモの外へ出たら入力先を親へ (文字を打つ欄にいるときは除く)
+  var TYPING = /^(text|search|email|url|tel|password|number|date|datetime-local|month|week|time)$/;
+  function typing(el) {
+    if (!el) return false;
+    if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+    return el.tagName === 'INPUT' && TYPING.test((el.type || 'text').toLowerCase());
+  }
+  document.documentElement.addEventListener('mouseleave', function () {
+    var el = document.activeElement;
+    if (typing(el)) return;
+    try { if (el && el !== document.body && el.blur) el.blur(); } catch (e) {}
+    try { window.blur(); } catch (e) {}
+    try { parent.focus(); } catch (e) {}
+  });
   if (document.readyState === 'complete') send({ type: 'ready' });
   else addEventListener('load', function () { send({ type: 'ready' }); });
 })();

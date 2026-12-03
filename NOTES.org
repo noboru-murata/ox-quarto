@@ -421,6 +421,9 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   - デモの側: ~_quarto/lib/embed-steps.js~ (デモに写して読む．公開するデモが ox-quarto を指さないように)．~window.demoSteps~ を呼び，
     デモの中にキーの焦点があっても → ← を同じに扱う．~?embed~ で ~html.embed~，~window.embedCaption(文)~ で図の上の一行の題．
     帯やボタンを隠す CSS はデモごと (embed.js の講演に固有の部分は入れていない)．
+    マウスがデモの外へ出たら (mouseleave) デモの焦点を外して ~parent.focus()~ (2026-12-03．講演から)．~:steps~ の無い iframe でも，
+    デモのボタンを押した後に space で頁が送れる．文字を打つ欄に焦点があるときは戻さない．確かめ (playwright): ボタンを押して中で space → 親 0 回，
+    外へ出て space → 親 1 回．range は外で親へ，text の input は戻さない．
   - samples: iframe-sample の「頁送りで段を進める」と ~org/iframe/steps.html~ (~embed-steps.js~ は ~_quarto/lib~ へのリンク．Makefile が ~cp -L~ で写す)．
     talk.yaml は ~navigation-mode: vertical~ なので，節の中の頁の間は ↓ / PageDown / スペース．→ で次の節へ行くのは reveal のまま
     (デモのある頁では → も段を進め，端では Reveal.next() で次の頁へ)．
