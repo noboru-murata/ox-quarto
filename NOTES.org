@@ -208,6 +208,20 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - samples/Makefile の ~make palettes~ / ~slide-palettes~ は，SETUPFILE を ~talk-<palette>.org~ に替えるのをやめ，~talk.org~ / ~lecture.org~ の下に
   ~#+QUARTO_PALETTE: <palette>~ を置く (awk．macOS の awk でも通るよう ~#[+]~ と書く)．~logo~ は garnet ＋ ~#+QUARTO_DECK: logo~．
 
+** 左に図・右に説明の頁 (2026-12-03)
+- 依頼 (講演の案件 condensation．約 30 頁): 左に図か動画，右に説明の頁で，画像と iframe の位置がずれる，右が長いと図が上に貼り付く．
+- 原因: oer-revealjs の「図の外の画像は右に寄せる」(~.reveal img { float: right; margin: 5px }~．oer-reveal から) が列の中の画像にも効き，
+  段落の余白 (12px) も付く．iframe は ~.iframe-wrap~ で中央．列 (Quarto の inline-block) は上端でそろう．
+- ユーザーと相談して A＋C:
+  - A: 列の中身が図だけなら float なし・余白なし・中央，その columns の列は ~vertical-align: middle~ (oer-revealjs.scss の FIGURES)．
+    書き方は変わらない．前から列に図だけを置いていた頁は，右寄せから中央になる．
+  - C: ~#+begin_fig-text~ (~_quarto/lib/fig-text.lua~．talk / lecture の filters で iframe.lua の前)．最初のブロックを左の列 (.fig-text-fig)，
+    残りを右の列 (.fig-text-body) に．右は ~.scroll-y~ と ~text-85 math-85~ (~:scroll~ ~:text~)．大きさはブロックの ~:width~ (CSS 変数 --fig-text-width)
+    と ~:ratio~ (--fig-text-ratio．iframe の aspect-ratio．~:height~ を書いた iframe はそのまま) で決め，画像の ~:width~ は効かない (同じ大きさにするため)．
+    PDF・html では型を外して縦に並べる．
+- cloud で jade の講演で，画像の頁・iframe の頁・説明が長い頁・列に画像だけ・列に iframe だけを並べ，図の位置と大きさを測った．
+  talk-sample の「フィジカルAIとは」(左に callout と文，右に図) は図が上下中央になった．
+
 ** 定理・証明 (2026-11-24)
 - ユーザーの問い: Quarto に定理・証明の仕組みはあるか → ある (相互参照の theorem 類)．org から書けるか確かめた．
   - Quarto は id の頭 (thm lem cor prp cnj def exm exr sol rem alg) で定理の類と見なし，番号と ~@thm-…~ の参照を作る．

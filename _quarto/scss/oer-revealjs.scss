@@ -955,6 +955,24 @@ section.has-dark-background {
   // line, into the gap that max-width leaves beside a float.
   .text-center img { float: none; }
 
+  // A column whose only content is a figure — a bare image (org [[file:x.png]]
+  // -> <p><img></p>), an iframe (#+begin_iframe -> .iframe-wrap) or a captioned
+  // figure — holds it in the middle of the column, without the float above and
+  // without the paragraph's margin, so an image and an iframe of the same size
+  // land in the same place; the columns of such a row are centred vertically,
+  // so a long text beside it does not push the figure to the top (2026-12-03).
+  .columns > .column > p:only-child:has(> img:only-child) { margin: 0; }
+  .columns > .column > p:only-child > img:only-child {
+    float: none;
+    display: block;
+    margin: 0 auto;
+  }
+  .columns:has(> .column > p:only-child > img:only-child,
+               > .column > .iframe-wrap:only-child,
+               > .column > .quarto-figure:only-child) > .column {
+    vertical-align: middle;
+  }
+
   figure p,
   div.figure p { margin: 0; line-height: 1; }
 

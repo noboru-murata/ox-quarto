@@ -163,6 +163,18 @@
 #+end_callout-warning
 #+end_callouts
 
+** 左に図・右に説明 (#+begin_fig-text)
+# 最初のブロック (画像・#+begin_iframe・図のチャンク) が左の列，残りが右の列 (縦だけのスクロールの箱，文字と数式 85%)．
+# 左右は上下中央にそろう．:split "55%" (左の幅)，:width "510px" (図の幅．既定は列の 90%．画像も iframe も同じ)，
+# :ratio "510/428" (iframe の縦横比)，:text "text-90" (右の文字の大きさ)，:scroll "false" (箱にしない)．_quarto/lib/fig-text.lua
+#+begin_fig-text :split "50%"
+[[file:figs/cycle-pai.svg]]
+
+- *見る*: カメラとセンサーで周りをとらえる
+- *判断する*: 次の動きを決める
+- *動く*: モーターで実際に動き，周りが変わる
+#+end_fig-text
+
 * PIML の全体像
 :PROPERTIES:
 :QUARTO_ATTR: {summary="正則化としての物理，3 つの入れ場所，PINN と PINO の定式化と研究の流れ"}

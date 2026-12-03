@@ -10,6 +10,7 @@ yaml (`_quarto/yaml/*.yaml`) の `filters:` / `include-in-header:` から読む�
 | `section-toc.lua` | 節の一覧: 梗概 (`{.overview}`) と節扉 (`scss/section-toc.scss` と組) | talk |
 | `cite-aside.lua` | スライドで引用した文献の書誌をそのスライドの下端に (`cite-aside-max`) | talk, lecture |
 | `ack.lua` | 謝辞の頁の人の一覧 (`#+begin_people`．ほかの部品は `scss/parts.scss`) | talk, lecture |
+| `fig-text.lua` | `#+begin_fig-text`: 左に図・右に説明の頁 (最初のブロックが左の列．右はスクロールの箱と文字 85%．スライドだけ) | talk, lecture |
 | `iframe.lua` | `#+begin_iframe` (`::: {.iframe src=…}`) を `<iframe>` に．`:steps t` で `iframe-steps.html` を足す | talk, lecture |
 | `pin.lua` | 中央寄せの頁でも absolute の要素を上端・下端に固定 (`.pin-top` / `.pin-bottom`) | talk, lecture |
 | `title-qr.lua` | 表紙の右下に QR コードと短い文 (`#+QUARTO_QR`) | talk, lecture |

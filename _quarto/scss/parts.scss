@@ -289,3 +289,31 @@ $_one-callout: "> .callout:only-child, > div:only-child > .callout:only-child, >
     a::after { content: none !important; }   // no external-link mark (deck-lecture)
   }
 }
+
+// Figure on the left, text on the right: #+begin_fig-text (lib/fig-text.lua)
+// builds `.columns.fig-text-row` with `.fig-text-fig` and `.fig-text-body`.
+// An image and an iframe get the same width (--fig-text-width, 90% of the
+// column); an iframe without :height takes its height from --fig-text-ratio.
+// Both columns are centred vertically (2026-12-03).
+.reveal .slides section .columns.fig-text-row {
+  > .column { vertical-align: middle; }
+  > .fig-text-fig {
+    text-align: center;
+    > p { margin: 0; }
+    img {
+      float: none;
+      display: block;
+      margin: 0 auto;
+      width: var(--fig-text-width, 90%);
+      height: auto;
+      object-fit: contain;
+    }
+    .quarto-figure, figure { margin: 0 auto; }
+    .iframe-wrap { margin: 0; }
+    .iframe-wrap:not(.iframe-sized):not(.iframe-tall):not(.iframe-canvas) iframe {
+      width: var(--fig-text-width, 90%);
+      height: auto;
+      aspect-ratio: var(--fig-text-ratio, 4 / 3);
+    }
+  }
+}
