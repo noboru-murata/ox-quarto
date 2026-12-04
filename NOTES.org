@@ -769,6 +769,22 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   embed-resources で html に埋め込まれ，PDF では Quarto が rsvg-convert で変換する．
 - mermaid は ~#+begin_src mermaid~ (ox-quarto-ext の実行言語)．
 
+** 教室用の chalkboard とペン (tools/oxq-chalk.py．2026-12-04)
+- ユーザーの相談．講義で板書とスライドへの書き込みをしたい．Quarto の revealjs には chalkboard (reveal.js-plugins の chalkboard) が入っていて
+  ~chalkboard: true~ で使えるが，~embed-resources: true~ (lecture.yaml の既定．配布用に 1 本の html) と一緒だと
+  Quarto が「RevealChalkboard is not compatible with self-contained output」で止まる．トップの ~-M embed-resources:false~ は format の値に負ける．
+- 案 A (lecture.yaml を embed-resources: false に)，B (自前の軽いペン)，C (教室用だけ別に作る) から C にした．
+  ~tools/oxq-chalk.py slide01.qmd~ が qmd を ~slide01-chalk.qmd~ に写し，front matter の ~format: revealjs:~ の
+  ~embed-resources~ (と ~self-contained~，~chalkboard~) を外して ~embed-resources: false~ と ~chalkboard:~ を書き，
+  ~quarto render --to revealjs~ で ~slide01-chalk.html~ と ~slide01-chalk_files/~ を作る．写しの qmd は組んだら消す
+  (courses の Makefile は ~slide*.qmd~ を拾うので残さない．~--keep~ で残す)．knitr のチャンクは写しでもう一度動く．
+- 既定は ~theme: whiteboard~ (白地．講義の白い表紙に合わせた)．~--theme chalkboard~，~--src 保存.json~ (D で保存したもの)，~--no-buttons~．
+- キー: C ペン (スライドの上．頁ごとに残る)，B 白板，X / Y 色，Delete 頁を消す，Backspace 全部消す，D 保存．左下にメニューの隣の 2 つのボタン．
+  肉球の pointer (q) とも頁送りともぶつからない．印刷 (print-pdf) ではボタンを隠す (oer-revealjs.scss に前から規則がある)．
+- samples: ~make slide-chalk~ (~html/slide-sample-chalk.html~ と ~_files/~)．
+- 確かめたこと (クラウド．playwright): C で書いて線が出る，B で白板に書ける，q で肉球，C を 2 度押した後も → で頁が進む．
+- いつも使うなら org で ~#+QUARTO_REVEALJS_OPTIONS: chalkboard:true embed-resources:false~ (配布用も 1 本でなくなる)．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
