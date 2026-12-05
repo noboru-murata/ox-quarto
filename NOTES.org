@@ -851,6 +851,11 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   ノート付きの PDF (slide-notes．手元用) は教室版のまま．
 - publish.mk: ~*_FILES~ の左側が ~PUB_DIST~ の名前なら ~$(PUB_DIST_DIR)/~ の配付版を写す (~pub_dist~．書き方は slide.html=… のまま)．
   ~%-handout.pdf~ も PUB_DIST があれば配付版の html から．PUB_DIST が空 (publish.mk だけの Makefile．samples/publish) なら前のまま．
+- 公開の仕組みの確かめ (2026-12-06): _dist/ の html は 1 段下にあるので ../demo/ の参照がずれ，oxq-publish.py が止まった → あちらが --dist-dir で直した (24243aa)．
+  配布用 PDF (?print-pdf) は iframe の代わりに札を出し，札の poster は embed-resources で data: に埋め込まれるので _dist/ からでもずれない
+  (クラウドで _dist/ に置いた html を ?print-pdf で開き，札と poster が出て，../demo/ を読みに行かないことを確かめた)．
+- 教室版の印: live.yaml の header-includes で ~<meta name="oxq-deck" content="live">~．talks の check.py がこれを止める (公開の仕組みが足す)．
+  --metadata-file の header-includes は include-in-header (front matter) とは別の key なので，mathjax-fix などの差し込みは残る (確かめた)．
 - oxq-chalk.py (2026-12-04) は消した (この仕組みに置き換え)．samples は ~make slide-live~ (html/live/slide-sample.html と _files/)．
 - 講義 (courses) は Makefile に ~include _quarto/mk/live.mk~ を足し，html の規則を ~quarto render $< --to revealjs $(OXQ_LIVE)~ に，hugo への同期を ~_dist/~ からにする (to-lectures)．
 - 確かめ (クラウド): 雛形の講演で make slide → slide.html に chalkboard の設定と解答の頁，slide_files/．make dist → _dist/slide.html に無い (1 本の html)．

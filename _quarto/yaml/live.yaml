@@ -14,6 +14,11 @@
 #   X / Y  ペンの色    Delete  頁の書き込みを消す    Backspace  全部消す    D  書いたものを json に保存
 #   左下の鉛筆と黒板のボタンでもよい．肉球の pointer (q) とはぶつからない．
 answers: true                 # 演習の解答 (:answer: の見出しと #+begin_answer) を出す
+# 教室版の印 (2026-12-06)．公開側 (talks の check.py) がこの印のある html を止める (教室版を誤って公開しないため)．
+# header-includes は front matter の include-in-header とは別の key なので，talk.yaml / lecture.yaml の差し込みは消えない
+# (qmd に header-includes を書いていたら，教室版ではこちらに置き換わる．今の講演・講義には無い)．
+header-includes: |
+  <meta name="oxq-deck" content="live">
 format:
   revealjs:
     embed-resources: false
