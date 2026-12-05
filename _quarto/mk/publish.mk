@@ -104,6 +104,8 @@ PUB_RSYNC_KEEP_EDS = --exclude='/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
 # (講演の Makefile に同じ名前の規則があればそちらが優先)．並べ方は PUB_HANDOUT_OPTS (例 --per-page 4)
 # PUB_DIST があれば (talk.mk) 配付版の html から作る (教室版の解答を載せない)
 PUB_HANDOUT_HTML = $(if $(strip $(PUB_DIST)),$(PUB_DIST_DIR)/)
+# oxq-publish.py には配付版の置き場所を渡す (そこの html は 1 段上で組んだものなので，../demo/ などの参照は 1 段上から確かめる)
+PUB_DIST_OPT = $(if $(strip $(PUB_DIST)),--dist-dir $(PUB_DIST_DIR))
 %-handout.pdf: %.qmd $(PUB_HANDOUT_HTML)%.html $(PUB_TOOLS)oxq-pdf.py $(PUB_TOOLS)notes-handout.py
 	$(PYTHON) $(PUB_TOOLS)oxq-pdf.py $*.qmd --html $(PUB_HANDOUT_HTML)$*.html --no-notes $(PUB_HANDOUT_OPTS) -o $@
 
@@ -143,7 +145,7 @@ publish-edition-guard: publish-guard
 publish-stage: publish-guard $(PUB_T_SRCS)
 	@echo "== 主題 $(PUB_ID): 仮置き場 $(PUB_T_DIR)/"
 	@$(PUB_RUN) $(PUB_TOOLS)oxq-publish.py topic --id $(PUB_ID) --meta $(PUB_META) \
-	  --out $(PUB_T_DIR) --notes-out $(PUB_T_NOTES) $(PUB_T_PAIRS)
+	  --out $(PUB_T_DIR) --notes-out $(PUB_T_NOTES) $(PUB_DIST_OPT) $(PUB_T_PAIRS)
 
 publish-check: publish-stage
 	@echo "== 検査 ($(PUB_ROOT)/tools/check.py)"
@@ -165,7 +167,7 @@ publish-edition-stage: publish-edition-guard $(PUB_E_SRCS)
 	@echo "== 版 $(PUB_ID)/$(PUB_EDITION): 仮置き場 $(PUB_E_DIR)/"
 	@$(PUB_RUN) $(PUB_TOOLS)oxq-publish.py edition --id $(PUB_ID) --edition $(PUB_EDITION) \
 	  --meta $(PUB_META) --out $(PUB_E_DIR) --dest $(PUB_E_DEST) --fix "$(PUB_FIX)" \
-	  --notes-out $(PUB_E_NOTES) $(PUB_E_PAIRS)
+	  --notes-out $(PUB_E_NOTES) $(PUB_DIST_OPT) $(PUB_E_PAIRS)
 
 publish-edition-check: publish-edition-stage
 	@echo "== 検査 ($(PUB_ROOT)/tools/check.py)"

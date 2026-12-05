@@ -326,6 +326,16 @@ ng "?… の前のファイルが無ければ止まる" "のファイルがな�
 sed 's|demo/sample-demo.html?set=a&embed|https://example.org/x.html?set=a|' "$T/_work/query-meta.yml" > "$T/_work/query-url.yml"
 ng "items の path に URL は書けない" "フォルダの中の相対パス" 2030-01-15 publish-edition-check PUB_ID=empty-sample PUB_META=_work/query-url.yml PUB_FILES=
 
+## 配付版 (_dist/) のスライドを公開する: PUB_DIST の名前は $(PUB_DIST_DIR)/ から写し，../demo/ の参照は 1 段上から確かめる (2026-12-06) ----
+say "== 配付版 (_dist/) から公開"
+mkdir -p "$T/_dist"
+sed 's|<head>|<head><meta name="oxq-test" content="dist-copy">|' "$T/slide.html" > "$T/_dist/slide.html"
+ok "PUB_DIST の slide.html は _dist/ から写す (../demo/ の iframe があっても通る)" 2030-03-01 publish-edition-check PUB_EDITION=2030-03-02 PUB_DIST=slide.html
+is "仮置き場のスライドは配付版" grep -q 'content="dist-copy"' "$T/_publish/edition/publish-sample/2030-03-02/talk/publish-sample.html"
+ok "PUB_DIST が空なら talk/ の slide.html (前のまま)" 2030-03-01 publish-edition-check PUB_EDITION=2030-03-02
+is "仮置き場のスライドは talk/ のもの" not grep -q 'content="dist-copy"' "$T/_publish/edition/publish-sample/2030-03-02/talk/publish-sample.html"
+rm -rf "$T/_dist"
+
 ## 講演の雛形 samples/talk/Makefile と _quarto/mk/talk.mk (make -n で組み立てだけを見る．emacs と quarto は要らない) ----
 say "== 講演の雛形 (talk.mk)"
 K="$WORK/talkmk/k/talk"; mkdir -p "$K" "$WORK/talkmk/k/demo"

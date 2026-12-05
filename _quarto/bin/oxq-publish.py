@@ -121,8 +121,13 @@ def load_meta(path: str) -> dict:
     return yaml.safe_load(mp.read_text(encoding="utf-8")) or {}
 
 
-def copy_files(specs: list[str], out: Path, notes_public: bool, notes_out: str | None) -> None:
-    """「元=公開側」の組を out に写す．html の相対参照を確かめ，ノートを取り除く．"""
+def copy_files(specs: list[str], out: Path, notes_public: bool, notes_out: str | None,
+               dist_dirs: list[str] | None = None) -> None:
+    """「元=公開側」の組を out に写す．html の相対参照を確かめ，ノートを取り除く．
+
+    dist_dirs: 配付版の置き場所 (live.mk の _dist/)．そこにある html は 1 段上 (作業のフォルダ) で組んでから移したものなので，
+    相対参照 (../demo/… など) は 1 段上から見る (2026-12-06)．"""
+    dists = {Path(d).resolve() for d in (dist_dirs or [])}
     pairs: list[tuple[Path, PurePosixPath]] = []
     for spec in specs:
         if "=" not in spec:
@@ -160,21 +165,22 @@ def copy_files(specs: list[str], out: Path, notes_public: bool, notes_out: str |
             if snip:
                 note = "  (発表者ノートを取り除いた)"
                 all_snippets += snip
+        base = src.parent.parent if src.parent in dists else src.parent   # 参照を見る場所
         for ref in REF_ATTR.findall(text):
             if not is_local_ref(ref):
                 continue
             path = ref.split("#")[0].split("?")[0]
             if not path:
                 continue
-            ref_src = (src.parent / path).resolve()
+            ref_src = (base / path).resolve()
             if ref_src in src2dest:
                 want = os.path.relpath(str(src2dest[ref_src]), str(dest.parent) or ".")
                 if PurePosixPath(path) != PurePosixPath(want):
                     die(f"{dest}: {ref} は公開側では {want} になる．公開側の並びを元と同じ相対位置にする")
                 continue
-            files_dir = (src.parent / f"{src.stem}_files").resolve()
+            files_dir = (base / f"{src.stem}_files").resolve()
             if ref_src.is_file() and _inside(ref_src, files_dir):
-                rel = ref_src.relative_to(src.parent.resolve())
+                rel = ref_src.relative_to(base.resolve())
                 extra[ref_src] = dest.parent / PurePosixPath(*rel.parts)
                 continue
             die(f"{src.name}: {ref} を参照しているが，公開するファイルに入っていない (FILES に足すか，参照をやめる)")
@@ -219,7 +225,7 @@ def cmd_topic(a: argparse.Namespace) -> None:
         if EDITION_RE.fullmatch(top):
             die(f"主題の部分に版の名前の形 ({top}) のフォルダは置けない: {spec}")
     notes_public = bool((src.get("publish") or {}).get("notes", False))
-    copy_files(a.files, out, notes_public, a.notes_out)
+    copy_files(a.files, out, notes_public, a.notes_out, a.dist_dir)
     meta = {k: v for k, v in src.items() if k != "editions"}
     meta["id"] = a.id
     meta["updated"] = today_()
@@ -268,7 +274,7 @@ def cmd_edition(a: argparse.Namespace) -> None:
     if a.fix and not sealed:
         print(f"  (PUB_FIX は固定された版の訂正のためのもの．{ed} はまだ固定されていないので記録しない)")
 
-    copy_files(a.files, out, notes_public, a.notes_out)
+    copy_files(a.files, out, notes_public, a.notes_out, a.dist_dir)
 
     revisions = list(old.get("revisions") or [])
     if sealed:
@@ -314,6 +320,7 @@ def main() -> None:
     t.add_argument("--meta", required=True)
     t.add_argument("--out", required=True)
     t.add_argument("--notes-out")
+    t.add_argument("--dist-dir", action="append", default=[], help="配付版の置き場所 (そこの html の参照は 1 段上から見る)")
     t.add_argument("files", nargs="*", help="元のパス=公開側のパス")
     e = sub.add_parser("edition", help="講演の版")
     e.add_argument("--id", required=True)
@@ -323,6 +330,7 @@ def main() -> None:
     e.add_argument("--dest", help="公開側の版のフォルダ (固定かどうかと，前の published / revisions を読む)")
     e.add_argument("--fix", default="", help="固定された版の訂正の理由")
     e.add_argument("--notes-out")
+    e.add_argument("--dist-dir", action="append", default=[], help="配付版の置き場所 (そこの html の参照は 1 段上から見る)")
     e.add_argument("files", nargs="+", help="元のパス=公開側のパス")
     a = ap.parse_args()
     {"topic": cmd_topic, "edition": cmd_edition}[a.cmd](a)
