@@ -190,7 +190,7 @@ yaml は講演と講義で 1 つずつ (~talk.yaml~ / ~lecture.yaml~)．書き�
 | 特殊ブロックの ~:title~      | callout では見出し (~## …~)，それ以外 (~#+begin_iframe~ など) では属性 ~title="…"~                     |
 | 大きな数値                   | ~#+begin_kpi :class "alert"~ ~[0.7 ms]{.kpi-value}~ ~[説明]{.kpi-label}~                               |
 | 列の間の矢印                 | 列に ~#+attr_quarto: :width "4%" :class "flow-arrow"~                                                |
-| 左に図・右に説明 (スライド)   | ~#+begin_fig-text~ の中に図 (画像・~#+begin_iframe~・図のチャンク) と説明を続けて書く．左右の列に組み，左右を上下中央に，右は縦のスクロールの箱で文字・数式 85%．~:split "55%"~ ~:width "510px"~ (画像も iframe も同じ幅) ~:ratio "510/428"~ (iframe の縦横比) ~:text~ ~:scroll "false"~．列に図だけを置いたときも画像と iframe は同じ位置 (中央・上下中央) |
+| 左に図・右に説明 (スライド)   | ~#+begin_fig-text~ の中に図 (画像・~#+begin_iframe~・図のチャンク) と説明を続けて書く．左右の列に組み，左右を上下中央に，右は縦のスクロールの箱で文字・数式 85%．~:split "55%"~ ~:width "510px"~ (画像も iframe も同じ幅) ~:ratio "510/428"~ (iframe の縦横比) ~:text~ ~:scroll "false"~ ~:height~ (右の箱の高さの頭打ち．既定 ~tall~ = 35ex，~normal~ = 27.5ex，長さも可)．列の幅を超える別行の数式はその式だけ縮む (~_quarto/lib/math-fit.html~．スライドのどこでも)．列に図だけを置いたときも画像と iframe は同じ位置 (中央・上下中央) |
 | callout を並べる (高さをそろえる) | どの列 (~#+begin_column~) も callout 1 つだけなら，下端がそろう (書き方はそのまま．図や本文の列と並んだ callout は中身の高さ)．2 段以上は ~#+begin_callouts :ncol 2~ の中に callout をじかに並べる (行の高さもそろう．~:ncol~ は 1〜6．スライドだけ．parts.scss) |
 | 1 列目の狭い表               | 見出しに ~:QUARTO_ATTR: {.formulation}~                                                              |
 | 図だけのスライド             | 見出しに ~:notitle:~ タグ，大きな図は ~{.fig-tall}~                                                  |

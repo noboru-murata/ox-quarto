@@ -31,6 +31,7 @@ yaml (`_quarto/yaml/*.yaml`) の `filters:` / `include-in-header:` から読む�
 | ファイル | 役割 | 使う yaml |
 |---|---|---|
 | `mathjax-fix.html` | `\mathcal` / `\mathbb` が Chrome で豆腐になるときの対処 | talk, lecture |
+| `math-fit.html` | 箱 (列・fig-text の右・callout など) の幅を超える別行の数式を，その式だけ縮めて収める (60% まで．足りなければ横スクロール．縮めた式はコンソールに出る．`.no-math-fit` で止める) | talk, lecture |
 | `pixel-snap.html` | スライドの位置と拡大率を整数ピクセルに (Safari のぼやけ対策) | talk, lecture |
 | `slide-number-arrows.html` | 頁番号を右下の矢印の箱の中へ (`$slide-number-place: arrows`) | talk, lecture |
 | `iframe-steps.html` | 頁送りで埋め込んだデモの段を進める (スライドの側．`iframe.lua` が足す) | (自動) |

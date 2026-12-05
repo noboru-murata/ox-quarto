@@ -316,4 +316,8 @@ $_one-callout: "> .callout:only-child, > div:only-child > .callout:only-child, >
       aspect-ratio: var(--fig-text-ratio, 4 / 3);
     }
   }
+  // The text box may grow as tall as a {.fig-tall} figure (35ex) before it
+  // scrolls; :height "normal" keeps the plain 27.5ex, a length sets it (2026-12-05).
+  > .fig-text-body > .scroll-y { max-height: var(--fig-text-height, #{$scroll-max-height-tall}); }
+  > .fig-text-body.fig-text-short > .scroll-y { max-height: $scroll-max-height; }
 }

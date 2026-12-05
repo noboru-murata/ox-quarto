@@ -13,6 +13,9 @@
 --     (#+begin_iframe に :height を書けばそちら)．
 --   右の列 (.fig-text-body，残りの幅): 説明を縦だけのスクロールの箱 (.scroll-y．文は折り返す) に入れ，
 --     文字と数式を text (既定 "text-85 math-85") の大きさに．scroll "false" で箱にしない．
+--     箱の高さの頭打ちは height (既定 "tall" = $scroll-max-height-tall．{.fig-tall} の図と同じ 35ex．2026-12-05)．
+--     "normal" で前の 27.5ex ($scroll-max-height)，"30ex" のような長さでも書ける．
+--     列の幅を超える別行の数式は lib/math-fit.html がその式だけ縮める．
 --   左右の列は上下中央にそろえる (parts.scss)．見出しに {.fig-tall} を付けると図の高さの頭打ちが大きくなる．
 -- PDF・html では型を外し，図と説明を縦に並べる．
 
@@ -46,13 +49,19 @@ function Div(el)
   local r = opt(el, 'ratio', nil)
   if r then table.insert(vars, '--fig-text-ratio: ' .. r:gsub('/', ' / ')) end
 
+  local h = opt(el, 'height', 'tall')
+  local short = (h == 'normal')
+  if h ~= 'tall' and h ~= 'normal' then table.insert(vars, '--fig-text-height: ' .. h) end
+
   local text_classes = {}
   if opt(el, 'scroll', 'true') ~= 'false' then table.insert(text_classes, 'scroll-y') end
   for c in tostring(opt(el, 'text', 'text-85 math-85')):gmatch('%S+') do table.insert(text_classes, c) end
 
   local left = pandoc.Div({ fig }, pandoc.Attr('', { 'column', 'fig-text-fig' }, { width = string.format('%g%%', left_pct) }))
   local body = (#text_classes > 0) and pandoc.Blocks({ pandoc.Div(blocks, pandoc.Attr('', text_classes)) }) or blocks
-  local rightcol = pandoc.Div(body, pandoc.Attr('', { 'column', 'fig-text-body' }, { width = right }))
+  local rclasses = { 'column', 'fig-text-body' }
+  if short then table.insert(rclasses, 'fig-text-short') end
+  local rightcol = pandoc.Div(body, pandoc.Attr('', rclasses, { width = right }))
 
   local classes = { 'columns', 'fig-text-row' }
   for _, c in ipairs(el.classes) do

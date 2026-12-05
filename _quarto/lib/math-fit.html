@@ -1,0 +1,58 @@
+<!-- math-fit.html — 箱の幅を超える別行の数式を，その式だけ箱の幅に縮める (revealjs．2026-12-05) ------------
+     talk.yaml と lecture.yaml の include-in-header (mathjax-fix.html の後)．
+
+     列 (#+begin_fig-text の右の説明，#+begin_columns の列) や callout の中に，箱の幅を超える
+     別行の数式 (equation・align・$$ … $$) を置くと，右端が黙って切れていた (横にも動かせない)．
+     書いた環境では収まっていても，閲覧する側の字形で幅が数 % 変わると切れる．
+
+     することは: MathJax が組み終えたあとと頁を移ったときに，見えている頁の別行の数式の幅を測り，
+     はみ出しているものだけ文字の大きさ (font-size) を縮めて箱の幅に収める．収まっている式は変えない．
+       - 縮めるのは 60% まで．それでも収まらなければ，その式だけ横にスクロールできるようにする．
+       - 番号付きの式 (\tag) も番号ごと縮める．
+       - 縮めた式はブラウザのコンソールに「oxq math-fit: 頁 N の式を 87% に」と出す (原稿で直す目安)．
+     止めるには，頁の見出しや div に .no-math-fit (その中の式は縮めない)．
+     MathJax 2 (Quarto の revealjs の既定．HTML-CSS と SVG の出力) を相手にしている．
+--------------------------------------------------------------------------------------------- -->
+<script type="text/x-mathjax-config">
+(function () {
+  var MIN = 0.6;
+  function slideNo(el) {
+    try {
+      var i = Reveal.getIndices(el.closest('section'));
+      return (i.h + 1) + (i.v ? '.' + (i.v + 1) : '');
+    } catch (e) { return '?'; }
+  }
+  function fit(root) {
+    if (!root) return;
+    var ds = root.querySelectorAll('.MathJax_Display, .MathJax_SVG_Display');
+    for (var k = 0; k < ds.length; k++) {
+      var d = ds[k];
+      if (d.closest('.no-math-fit')) continue;
+      var m = d.querySelector('.MathJax, .MathJax_SVG');
+      if (!m) continue;
+      var cw = d.clientWidth;
+      if (!cw) continue;                       // 見えていない頁 (頁を移ったときに測る)
+      if (m.getAttribute('data-oxq-fit')) continue;
+      var sw = d.scrollWidth;
+      if (sw <= cw + 1) continue;
+      var s = Math.max(MIN, cw / sw * 0.98);
+      m.style.fontSize = (s * 100).toFixed(1) + '%';
+      m.setAttribute('data-oxq-fit', s.toFixed(3));
+      if (d.scrollWidth > cw + 1) { d.style.overflowX = 'auto'; d.style.overflowY = 'hidden'; }
+      if (window.console) console.info('oxq math-fit: 頁 ' + slideNo(d) + ' の式を ' + Math.round(s * 100) + '% に');
+    }
+  }
+  function fitCurrent() {
+    if (document.documentElement.classList.contains('print-pdf')) { fit(document); return; }
+    var cur = document.querySelectorAll('.reveal .slides section.present');
+    for (var i = 0; i < cur.length; i++) fit(cur[i]);
+  }
+  MathJax.Hub.Register.MessageHook('End Process', function () { setTimeout(fitCurrent, 0); });
+  function hookReveal() {
+    if (!window.Reveal || !Reveal.on) { setTimeout(hookReveal, 100); return; }
+    Reveal.on('slidechanged', function () { setTimeout(fitCurrent, 0); });
+    Reveal.on('ready', function () { setTimeout(fitCurrent, 0); });
+  }
+  hookReveal();
+})();
+</script>

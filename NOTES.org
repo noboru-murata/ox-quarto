@@ -800,6 +800,19 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   headline.el で最初の見出しの行の末尾のタグを外すようにした．samples の 5 つの qmd は変わらない．
 - 例は slide-sample.org の「解答例」(~:answer:~)．確かめたこと (クラウド): 配布用に解答の文字が無く教室用にある，course の切り替えで頁と文が入れ替わる．
 
+** 幅を超える別行の数式を縮める (lib/math-fit.html) と fig-text の箱の高さ (2026-12-05)
+- 講演の案件から ISSUES 2 件．(1) fig-text の右の列で幅を超える別行の数式の右端が黙って切れる (書いた環境で 99% の式が別の環境の字形で切れた)．
+  (2) 右の箱 (.scroll-y) の頭打ち 27.5ex が低く，42 枚のうち 10 枚がスクロールしていた．
+- (1) は ~_quarto/lib/math-fit.html~ (talk / lecture の include-in-header．mathjax-fix の後)．MathJax 2 の "End Process" の後と頁を移ったときに，
+  見えている頁の ~.MathJax_Display~ (SVG 出力なら ~.MathJax_SVG_Display~) の scrollWidth と clientWidth を比べ，はみ出すものだけ中の ~.MathJax~ の
+  font-size を縮める (下限 60%．それでも出れば overflow-x: auto)．\tag の式 (MathJax_FullWidth) も番号ごと縮む．print-pdf では全頁．
+  縮めた式は console.info に頁番号と割合を出す．~.no-math-fit~ の中は縮めない．
+  列に限らずスライドのどこでも効く (はみ出していない式は変わらない)．CSS だけでは HTML-CSS 出力を縮められないので JS にした．
+- 確かめ (クラウド．MathJax 2.7.9 を npm から取ってきて CDN の代わりに読ませた): 幅 391px の箱で 72%・71% に縮み番号も見える，短い式は不変，?print-pdf でも同じ．
+- (2) は fig-text.lua の ~:height~ (既定 ~tall~ → 右の箱の頭打ちを ~$scroll-max-height-tall~ (35ex．1050×700 で 517px)．~normal~ で 27.5ex (406px)，長さも可．
+  ~--fig-text-height~ と ~.fig-text-short~．parts.scss)．
+- _quarto/local/talk-waseda.yaml (git の外) にも math-fit.html を足した．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
