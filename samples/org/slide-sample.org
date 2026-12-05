@@ -295,7 +295,7 @@
     g(x)&=\exp\left( -\frac{x^{2}}{2} \right),\quad x\in\mathbb{R}
   \end{align}
 
-# 解答: 見出しに :answer: を付けると，その頁は教室用の版 (_quarto/bin/oxq-chalk.py．make slide-chalk) にだけ出る．
+# 解答: 見出しに :answer: を付けると，その頁は教室版 (_quarto/yaml/live.yaml で組んだもの．make slide-live) にだけ出る．
 #   配布用の html・PDF には出ない (組むときに落とす)．頁の一部なら #+begin_answer … #+end_answer．
 # 講義ごとの違い: 見出しに講義の名前のタグ (:mva: など) を付け，講義のフォルダの course.org に
 #   #+EXCLUDE_TAGS: utokyo noexport と書いて #+SETUPFILE: course.org で読む．頁の一部なら

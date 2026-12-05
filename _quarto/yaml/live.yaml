@@ -1,0 +1,21 @@
+# live.yaml — 教室版 (講演・講義でその場で映す版) の上書き (2026-12-06)
+#
+# 同じ qmd から 2 つを作る:
+#   教室版  quarto render slide.qmd --to revealjs --metadata-file _quarto/yaml/live.yaml
+#           → slide.html と slide_files/ (作業のフォルダに置いたまま使う．chalkboard とペン，演習の解答あり)
+#   配付版  qmd の写しから普通に組んで _dist/slide.html (1 本の html．chalkboard なし，解答なし)．公開や配布に使う
+# make では _quarto/mk/live.mk (talk.mk が読む) の $(OXQ_LIVE) と規則 $(DIST_DIR)/%.html．
+#
+# --metadata-file の format: revealjs: の値は front matter (talk.yaml / lecture.yaml) の同じ key より強い．ほかの key はそのまま．
+# chalkboard は embed-resources: true と一緒に使えない (Quarto が止まる) ので，教室版は 1 本の html にしない．
+#
+# 教室で (Quarto の chalkboard のキー):
+#   C  スライドの上にペンで書く (もう一度 C でやめる．書いたものは頁ごとに残る)    B  白板 (黒板) を開く・閉じる
+#   X / Y  ペンの色    Delete  頁の書き込みを消す    Backspace  全部消す    D  書いたものを json に保存
+#   左下の鉛筆と黒板のボタンでもよい．肉球の pointer (q) とはぶつからない．
+answers: true                 # 演習の解答 (:answer: の見出しと #+begin_answer) を出す
+format:
+  revealjs:
+    embed-resources: false
+    chalkboard:
+      theme: whiteboard       # 白地にペン (黒板にチョークなら chalkboard)

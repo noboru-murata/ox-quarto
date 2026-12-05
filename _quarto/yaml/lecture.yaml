@@ -4,7 +4,7 @@
 # 配色は大元の org で  #+QUARTO_PALETTE: jade  (indigo (既定) / jade / lavender / mint / amethyst / garnet / dracula)．pdf と html は callout の色だけ配色に合わせる (callout-palette)．
 #   dracula ではコードも dracula 配色にする (ox-quarto-ext-palette-rules)．
 # talk.yaml との違い: 節扉は見出しをそのまま出す (section-toc なし)，PDF と html も出せる，pointer (q) は肉球．
-# 教室で板書するときは _quarto/bin/oxq-chalk.py で qmd から別の名前の html を作る (chalkboard とペン．embed-resources: true とは一緒に使えない)．
+# 教室で映す版 (chalkboard とペン，解答あり) は --metadata-file _quarto/yaml/live.yaml で組む (_quarto/mk/live.mk)．この yaml のままなら配付版 (1 本の html)．
 callout-palette: indigo             # pdf と html の callout の色 (lib/callout-colors.lua．#+QUARTO_PALETTE に合わせて書き換わる)
 # 定理の類 (#+begin_theorem :id "thm-…" など) と証明の見出しの語 (ほかの見出しの語は Quarto の既定のまま)
 language:

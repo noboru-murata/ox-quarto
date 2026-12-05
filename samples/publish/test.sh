@@ -339,7 +339,9 @@ tm() {
   ( cd "$K" && make --no-print-directory OXQ="$OXQ" LIBRARY="$WORK/talkmk/none.bib" "$@" ) >"$LOG/$n.log" 2>&1
   if grep -q -- "$pat" "$LOG/$n.log"; then good "$d"; else bad "$d (「$pat」が出ない)"; tail -5 "$LOG/$n.log" | sed 's/^/       | /'; fi
 }
-tm "版が未定でも make slide-handout (雛形)" "oxq-pdf.py slide.qmd --html slide.html --no-notes *-o slide-handout.pdf" -n slide-handout
+tm "版が未定でも make slide-handout (雛形．配付版 _dist/ の html から)" "oxq-pdf.py slide.qmd --html _dist/slide.html --no-notes *-o slide-handout.pdf" -n slide-handout
+tm "make dist は写しの qmd から _dist/ へ" "mv -f slide--dist.html _dist/slide.html" -n dist
+tm "make slide は教室版 (live.yaml)" "\-\-metadata-file .*live.yaml" -n slide
 tm "talk-handout も同じ" "no-notes *-o slide-handout.pdf" -n talk-handout
 tm "make だけで slide と companion" "quarto render companion.qmd --to html" -n
 tm "make slide は revealjs" "quarto render slide.qmd --to revealjs" -n slide
@@ -352,7 +354,7 @@ tm "LIBRARY が無くても make slide は通る (refs.bib を作らない)" "sl
 is "LIBRARY が無いとき oxq-bib.py を呼ばない" not grep -q oxq-bib "$LOG/$n.log"
 mkdir -p "$WORK/talkmk/k/research"; : > "$WORK/talkmk/k/research/pending.bib"
 tm "LIBRARY があれば bib (pending.bib を --extra で)" "\-\-extra ../research/pending.bib" -n bib LIBRARY="$WORK/talkmk/lib.bib"
-touch "$K/slide.qmd" "$K/companion.qmd"; sleep 1; touch "$K/slide.html" "$K/companion.html"
+mkdir -p "$K/_dist"; touch "$K/slide.qmd" "$K/companion.qmd"; sleep 1; touch "$K/slide.html" "$K/_dist/slide.html" "$K/companion.html"   # スナップショットは配付版 (_dist/) を写す
 tm "make snapshot (oxq-snapshot.sh)" "を作った" snapshot SNAP=2030-02-01
 is "スナップショットに talk/，demo/，SOURCE，MEMO.org" test -f "$WORK/talkmk/k/snapshots/2030-02-01/talk/slide.html" -a -f "$WORK/talkmk/k/snapshots/2030-02-01/demo/d.html" -a -f "$WORK/talkmk/k/snapshots/2030-02-01/SOURCE" -a -f "$WORK/talkmk/k/snapshots/2030-02-01/MEMO.org"
 tm "同じ名前のスナップショットは止まる" "既にある" snapshot SNAP=2030-02-01

@@ -213,8 +213,8 @@ yaml は講演と講義で 1 つずつ (~talk.yaml~ / ~lecture.yaml~)．書き�
 | 番号式の文献                 | ~#+QUARTO_PDF_OPTIONS: csl:_quarto/csl/ams-numeric.csl~ (html は ~#+QUARTO_HTML_OPTIONS~)．[1] … の番号を著者のアルファベット順に，著者名は「S. Amari and H. Nagaoka」の形，和文の著者は「園田翔, 村田昇」(頭文字の「.」と and を付けない．report の yaml の _quarto/lib/cjk-names.lua) (AMS の numeric を直したもの．CC BY-SA 3.0)．typst では csl のパスの ~_~ を扱えないので使えない |
 | 表紙の日付に文字を添える     | ~#+DATE: 2026-01-01 の講演の拡大版~ → 表紙は「2026-01-01 の講演の拡大版」(日付を ~date:~，文字を ~date-format:~ の ~[ ]~ に書き出す．Quarto は ~date:~ に文字がまじると Invalid Date と出すため)．文字だけ (~#+DATE: 〜の拡大版~) ならその文字．日付の書式は ~#+QUARTO_DATE_FORMAT: YYYY年M月D日~ (dayjs．空白も書ける) |
 | 埋め込んだデモを頁送りで進める | ~#+begin_iframe :src "demo.html?embed" :steps t~．→ ← (PageDown PageUp スペース) でまずデモの段を進め，端で頁を送る．デモの側は ~window.demoSteps = {next, prev, start, end}~ と ~_quarto/lib/embed-steps.js~ (写して読む)．マウスがデモの外へ出るとキーの入力先はスライドに戻る．例は iframe-sample の「頁送りで段を進める」 |
-| 教室で板書する (講義)        | ~python3 _quarto/bin/oxq-chalk.py slide01.qmd~ → ~slide01-chalk.html~ と ~slide01-chalk_files/~ (Quarto の chalkboard．C でスライドの上にペン，B で白板，X / Y で色，Delete で頁の書き込みを消す，D で json に保存)．配布用の ~slide01.html~ (1 本の html) は変わらない (chalkboard は embed-resources と一緒に使えないので別の名前で作る)．~--theme chalkboard~ で黒板，~--src 保存.json~ で書いた状態から．例は samples の ~make slide-chalk~．いつも使うなら org に ~#+QUARTO_REVEALJS_OPTIONS: chalkboard:true embed-resources:false~ |
-| 演習の解答 (教室用だけに出す) | 見出しに ~:answer:~ のタグ (頁ごと)，頁の一部は ~#+begin_answer~ … ~#+end_answer~．front matter の ~answers: true~ のときだけ出る (Quarto の ~content-visible when-meta~．組むときに落とすので配布用の html・PDF には中身が残らない)．教室用の ~oxq-chalk.py~ は既定で ~answers: true~ (~--no-answers~ で出さない)．いつも出すなら ~#+QUARTO_OPTIONS: answers:true~ |
+| 教室版と配付版 (講演・講義)  | 同じ qmd から 2 つ．教室版は作業のフォルダの ~slide.html~ と ~slide_files/~ (Quarto の chalkboard とペン，演習の解答あり．~--metadata-file _quarto/yaml/live.yaml~)，配付版は ~_dist/slide.html~ (1 本の html．chalkboard も解答もなし)．講演は ~make~ で教室版，~make dist~ で配付版，~make publish~ / ~publish-edition~・配布用 PDF・スナップショットは配付版を使う (~_quarto/mk/live.mk~，talk.mk が読む)．講義の Makefile は ~include _quarto/mk/live.mk~ して ~quarto render … $(OXQ_LIVE)~ と ~make _dist/slide01.html~．教室で: C でスライドの上にペン，B で白板，X / Y で色，Delete で頁の書き込みを消す，D で json に保存 |
+| 演習の解答 (教室版だけに出す) | 見出しに ~:answer:~ のタグ (頁ごと)，頁の一部は ~#+begin_answer~ … ~#+end_answer~．front matter の ~answers: true~ のときだけ出る (Quarto の ~content-visible when-meta~．組むときに落とすので配布用の html・PDF には中身が残らない)．教室版は ~live.yaml~ が ~answers: true~ を足す．いつも出すなら ~#+QUARTO_OPTIONS: answers:true~ |
 | 1 つの org を 2 つの講義で使う | 講義で変える見出しに講義の名前のタグ (~:mva:~ ~:utokyo:~ など)．講義のフォルダごとに ~course.org~ を置いて ~#+EXCLUDE_TAGS: utokyo noexport~ (~noexport~ も並べる)，org に ~#+SETUPFILE: course.org~ (Org の標準．書き出しで落ちる)．頁の一部は ~#+begin_course :only "mva"~ … ~#+end_course~ (その講義が ~EXCLUDE_TAGS~ に無ければ中身だけを出す)．見出しのタグはスライドに出さない |
 | 概要 (abstract)              | ~#+begin_abstract~ … ~#+end_abstract~ を表題の下の概要に (front matter の ~abstract:~ に移す．ox-quarto-ext)．題は「概要」(report / handout の yaml の ~section-title-abstract~．LaTeX は ~\abstractname~)．強調・数式・引用もそのまま．yaml にもとからある ~abstract:~ より優先 |
 | 中央寄せ                     | ~#+begin_center~ … ~#+end_center~ → ~::: {.text-center}~ (ox-quarto-ext)．中の脚注・強調もそのまま効き，PDF (LaTeX の center，typst の align) にも出る (_quarto/lib/text-center.lua) |
@@ -344,14 +344,14 @@ ox-quarto/
 ├── NOTES.org           経緯・設計の判断・約束事 (別のプロジェクトや会話への引き継ぎ用)
 ├── _quarto/            プロジェクトから _quarto としてリンクして使う本体
 │   ├── scss/           テーマ: 構造 (oer-revealjs) ＋ 配色 (palette-*) ＋ 修飾 (deck-*, parts) ＋ 機能
-│   ├── yaml/           front matter: talk，lecture，report-{latex,typst}，handout-{latex,typst}，note
+│   ├── yaml/           front matter: talk，lecture，report-{latex,typst}，handout-{latex,typst}，note．live (教室版の上書き)
 │   ├── org/            SETUPFILE: 上の yaml を指す小さな org
 │   ├── lib/            Lua フィルタと html の差し込み (一覧は _quarto/lib/README.md)
 │   ├── csl/            文献の書式 (apa.csl．スライドは一覧の著者を短くした apa-short.csl．番号式の ams-numeric.csl)
 │   ├── tex/            PDF (LaTeX) 用の差し込み (ja-latex: 和文と式の番号，koma-abstract，tufte-margin，表の中央寄せ …)
 │   ├── local/          手元だけのファイル (ロゴなど．git に入れない．README.md のみ)
-│   ├── mk/             Makefile の部品: talk.mk (講演)，notes.mk (研究ノート)，publish.mk (公開)，export.mk (org → qmd の共通)
-│   ├── bin/            道具: export-batch.el (org → qmd)，oxq-pdf.py / notes-handout.py (配布用 PDF)，oxq-chalk.py (教室用)，
+│   ├── mk/             Makefile の部品: talk.mk (講演)，notes.mk (研究ノート)，publish.mk (公開)，export.mk (org → qmd の共通)，live.mk (教室版と配付版)
+│   ├── bin/            道具: export-batch.el (org → qmd)，oxq-pdf.py / notes-handout.py (配布用 PDF)，
 │   │                   oxq-bib.py (文献の抜き出し)，oxq-qr.py，oxq-thumb.py，oxq-palette-check.py，oxq-init.sh (リンクを張る)，
 │   │                   oxq-tex-macros.py / oxq-mathjax-check.py / oxq-qmd-mathfix.py (数式)，oxq-publish.py / oxq-draft.py / oxq-snapshot.sh (公開)
 │   └── README.md       テーマの説明 (変数，palette と deck の書き方)

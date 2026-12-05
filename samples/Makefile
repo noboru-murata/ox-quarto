@@ -46,7 +46,7 @@ SLIDE_PALETTE_HTML := $(LECTURE_PALETTES:%=$(HTML_DIR)/$(SLIDE)-%.html)
 IFRAME_PAGES := $(patsubst $(ORG)/%,$(HTML_DIR)/%,$(wildcard $(ORG)/iframe/*.html $(ORG)/iframe/*.js))
 
 .PHONY: all help qmd talk talk-notes slide iframe slide-doc slide-pdf slide-all palettes slide-palettes full \
-        slide-chalk report report-typst handout handout-typst docs \
+        slide-live report report-typst handout handout-typst docs \
         open-talk open-slide open-iframe clean distclean
 .DELETE_ON_ERROR:
 
@@ -64,7 +64,7 @@ help:                                 ## この一覧
 	@echo "make slide-doc  講義の html 版           → $(HTML_DIR)/$(SLIDE)-doc.html"
 	@echo "make slide-pdf  講義の PDF (oxq-pdf．既定は lualatex の文書でノートは枠) → $(PDF_DIR)/$(SLIDE).pdf"
 	@echo "make slide-all  講義を revealjs・html・pdf のすべて"
-	@echo "make slide-chalk 講義の教室用 (chalkboard とペン．oxq-chalk) → $(HTML_DIR)/$(SLIDE)-chalk.html と $(SLIDE)-chalk_files/"
+	@echo "make slide-live  講義の教室版 (chalkboard とペン，解答あり．_quarto/yaml/live.yaml) → $(HTML_DIR)/live/$(SLIDE).html と $(SLIDE)_files/"
 	@echo "make palettes   講演を全 palette で      → $(HTML_DIR)/$(TALK)-<palette>.html"
 	@echo "make palette-P  講演を palette P で (P: $(PALETTES))"
 	@echo "make slide-palettes  講義を全 palette で (revealjs) → $(HTML_DIR)/$(SLIDE)-<palette>.html"
@@ -87,7 +87,7 @@ iframe: $(HTML_DIR)/$(IFRAME).html $(IFRAME_PAGES)
 slide-doc: $(HTML_DIR)/$(SLIDE)-doc.html
 slide-pdf: $(PDF_DIR)/$(SLIDE).pdf
 slide-all: slide slide-doc slide-pdf
-slide-chalk: $(HTML_DIR)/$(SLIDE)-chalk.html
+slide-live: $(HTML_DIR)/live/$(SLIDE).html
 palettes: $(PALETTE_HTML)
 palette-%: $(HTML_DIR)/$(TALK)-%.html ;
 slide-palettes: $(SLIDE_PALETTE_HTML)
@@ -161,12 +161,14 @@ $(TYPST_PDF): $(PDF_DIR)/%-sample-typst.pdf: $(ORG)/%-sample.org $(ELISP) $(THEM
 	mv -f $(ORG)/$*-sample-typst.pdf $@
 	rm -rf $(ORG)/$*-sample-typst.org $(ORG)/$*-sample-typst.qmd $(ORG)/$*-sample-typst_files
 
-# 講義の教室用 (chalkboard とペン)．1 本の html にできないので，_files/ も html/ へ移す
-$(HTML_DIR)/$(SLIDE)-chalk.html: $(ORG)/$(SLIDE).qmd ../_quarto/bin/oxq-chalk.py $(THEME) $(ASSETS) | $(HTML_DIR)
-	cd $(ORG) && $(PYTHON) ../../_quarto/bin/oxq-chalk.py $(SLIDE).qmd --quarto $(QUARTO)
-	rm -rf $(HTML_DIR)/$(SLIDE)-chalk_files
-	mv -f $(ORG)/$(SLIDE)-chalk_files $(HTML_DIR)/
-	mv -f $(ORG)/$(SLIDE)-chalk.html $@
+# 講義の教室版 (chalkboard とペン，解答あり．_quarto/mk/live.mk と同じ指定)．1 本の html にならないので，_files/ も html/live/ へ移す
+# (ほかの html/ のものは配付版と同じ 1 本の html．講演・講義のフォルダでは教室版が slide.html，配付版が _dist/slide.html)
+$(HTML_DIR)/live/$(SLIDE).html: $(ORG)/$(SLIDE).qmd $(THEME) $(ASSETS)
+	@mkdir -p $(HTML_DIR)/live
+	cd $(ORG) && $(QUARTO) render $(SLIDE).qmd --to revealjs --metadata-file ../../_quarto/yaml/live.yaml
+	rm -rf $(HTML_DIR)/live/$(SLIDE)_files
+	mv -f $(ORG)/$(SLIDE)_files $(HTML_DIR)/live/
+	mv -f $(ORG)/$(SLIDE).html $@
 
 # 講義の html 版と PDF (lecture.yaml が持つ形式)
 $(HTML_DIR)/$(SLIDE)-doc.html: $(ORG)/$(SLIDE).qmd $(THEME) $(ASSETS) | $(HTML_DIR)

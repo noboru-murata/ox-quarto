@@ -4,14 +4,19 @@
 # 講演の talk/Makefile は変数を数行書いて include するだけにする (雛形は samples/talk/Makefile)．
 # talk.mk は最後に publish.mk も読む (公開と議論用の写しの drafts)．
 #
+# スライドは 2 つ (2026-12-06．live.mk):
+#   教室版  slide.html と slide_files/   talk/ に置いたまま講演で使う．chalkboard とペン (C / B)，解答あり
+#   配付版  _dist/slide.html            1 本の html．make publish / publish-edition，配布用 PDF，スナップショットはこちらを使う
+#
 #   PUB_ID := my-topic
 #   include _quarto/mk/talk.mk        (_quarto は ox-quarto/_quarto へのリンク．OXQ は書かなくてよい)
 #
 # ターゲット (make help でも出る):
 #   make                  slide と companion (TALK_ALL で変えられる)
-#   make slide            スライド (revealjs)                      → slide.html
+#   make slide            スライド (revealjs．教室版)              → slide.html と slide_files/
+#   make dist             配付版 (1 本の html)                     → _dist/slide.html (別案も)
 #   make slide-notes      スライドとノートを並べた PDF (手元用)      → slide-notes.pdf
-#   make slide-handout    配布用 PDF (ノートなし．publish.mk の規則)  → slide-handout.pdf
+#   make slide-handout    配布用 PDF (ノートなし．配付版から．publish.mk の規則)  → slide-handout.pdf
 #   make companion        解説文を LaTeX の PDF と html で            → companion.pdf，companion.html
 #   make alts             比較用の別案のスライド (ALTS)．別案のノート付きは make <名前>-notes.pdf
 #   make qmd / bib        org → qmd だけ / refs.bib を LIBRARY から作り直す (oxq-bib.py)
@@ -46,6 +51,8 @@ PENDING ?= ../research/pending.bib
 
 # OXQ OXQ_BIN EMACS QUARTO PYTHON LIBRARY EXPORT_CMD ELISP OXQ_BIB_* と規則 %.qmd (notes.mk と共通)
 include $(TALK_MK)export.mk
+# DIST_DIR OXQ_LIVE OXQ_LIVE_YAML と規則 $(DIST_DIR)/%.html (教室版と配付版．講義と共通)
+include $(TALK_MK)live.mk
 
 OPEN   ?= open
 
@@ -60,9 +67,13 @@ BIB_ORGS  ?= $(TALK).org $(if $(REPORT),$(REPORT).org) $(addsuffix .org,$(ALTS))
 THEME     := $(filter-out $(OXQ)/_quarto/mk/% $(OXQ)/_quarto/bin/%,$(wildcard $(OXQ)/_quarto/*/* $(OXQ)/_extensions/*/*/*))
 PDF_TOOLS := $(OXQ_BIN)/oxq-pdf.py $(OXQ_BIN)/notes-handout.py $(wildcard $(OXQ)/_quarto/lib/slide-notes.lua)
 DECKS     := $(TALK) $(ALTS)
+DIST_HTML := $(addprefix $(DIST_DIR)/,$(addsuffix .html,$(DECKS)))
+# publish.mk: *_FILES の左側のこれらの html は $(PUB_DIST_DIR)/ の配付版から取る．配布用 PDF も配付版から
+PUB_DIST     := $(addsuffix .html,$(DECKS))
+PUB_DIST_DIR := $(DIST_DIR)
 
 .PHONY: all help qmd slide slide-notes companion alts bib talk talk-notes \
-        open-slide open-notes open-handout open-companion snapshot snapshot-full clean
+        open-slide open-notes open-handout open-companion snapshot snapshot-full clean dist
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := all
 
@@ -72,7 +83,8 @@ all: $(TALK_ALL)
 
 help:
 	@echo "make                $(TALK_ALL)"
-	@echo "make slide          スライド (revealjs)                    → $(TALK).html"
+	@echo "make slide          スライド (教室版．chalkboard・解答あり)  → $(TALK).html と $(TALK)_files/"
+	@echo "make dist           配付版 (1 本の html．公開・配布用)      → $(DIST_DIR)/$(TALK).html"
 	@echo "make slide-notes    スライドとノートを並べた PDF (手元用)    → $(TALK)-notes.pdf"
 	@echo "make slide-handout  配布用 PDF (ノートなし)                 → $(TALK)-handout.pdf"
 	@$(if $(REPORT),echo "make companion      解説文を LaTeX の PDF と html で       → $(REPORT).pdf，$(REPORT).html")
@@ -89,6 +101,7 @@ help:
 
 qmd: $(addsuffix .qmd,$(DECKS)) $(if $(REPORT),$(REPORT).qmd)
 slide talk: $(TALK).html
+dist: $(DIST_HTML)
 slide-notes talk-notes: $(TALK)-notes.pdf
 # slide-handout (と talk-handout) は publish.mk が配布用 PDF の名前から作る (規則 %-handout.pdf も publish.mk)
 alts: $(addsuffix .html,$(ALTS))
@@ -123,9 +136,10 @@ endif
 
 # org → qmd は export.mk の規則
 
-# スライド (revealjs) と別案
+# スライド (revealjs) と別案: 教室版 (live.yaml で chalkboard と解答) と配付版 ($(DIST_DIR)/．規則は live.mk)
 $(addsuffix .html,$(DECKS)): %.html: %.qmd $(THEME) $(ASSETS) $(TALK_DEPS)
-	$(QUARTO) render $< --to revealjs
+	$(QUARTO) render $< --to revealjs $(OXQ_LIVE)
+$(DIST_HTML): $(THEME) $(ASSETS) $(TALK_DEPS)
 
 # スライドとノートを並べた PDF (ox-quarto の _quarto/bin/oxq-pdf.py．並べ方は org の #+QUARTO_OPTIONS: notes-pdf-*)
 # 前提: uv と Chromium (一度だけ: uv run --with playwright playwright install chromium)
@@ -143,8 +157,9 @@ endif
 ## 議論用のスナップショット (talks には出さない．_meta/handoff-talks.md) -------
 # 足りないものは make が作る．Web で見せるときは続けて make publish-draft DRAFT=<名前> (publish.mk)
 SNAP       ?= $(shell date +%Y-%m-%d)
-SNAP_LIGHT ?= $(TALK).html $(if $(REPORT),$(REPORT).html)
-SNAP_FULL  ?= $(TALK).html $(TALK)-notes.pdf $(TALK)-handout.pdf $(if $(REPORT),$(REPORT).html $(REPORT).pdf)
+# スライドは配付版 (1 本の html．解答なし) を写す (写しの中では talk/slide.html)
+SNAP_LIGHT ?= $(DIST_DIR)/$(TALK).html $(if $(REPORT),$(REPORT).html)
+SNAP_FULL  ?= $(DIST_DIR)/$(TALK).html $(TALK)-notes.pdf $(TALK)-handout.pdf $(if $(REPORT),$(REPORT).html $(REPORT).pdf)
 snapshot: $(SNAP_LIGHT)
 	OXQ=$(OXQ) SNAP_KIND=light sh $(OXQ_BIN)/oxq-snapshot.sh $(SNAP) $(SNAP_LIGHT)
 snapshot-full: $(SNAP_FULL)
@@ -156,7 +171,7 @@ TALK_CLEAN = $(foreach d,$(DECKS),$(d).qmd $(d).html $(d)-notes.pdf $(d)-handout
              $(if $(REPORT),$(REPORT).qmd $(REPORT).html $(REPORT).pdf $(REPORT).tex)
 clean:
 	rm -f  $(TALK_CLEAN) Rplots.pdf
-	rm -rf $(foreach d,$(DECKS) $(REPORT),$(d)_files) .quarto _publish
+	rm -rf $(foreach d,$(DECKS) $(REPORT),$(d)_files) .quarto _publish $(DIST_DIR)
 
 ## 公開 (talks / drafts) ----------------------------------------------------
 include $(TALK_MK)publish.mk

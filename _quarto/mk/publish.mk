@@ -16,6 +16,9 @@
 #   include _quarto/mk/publish.mk
 #
 #   *_FILES は「元のパス (この Makefile から)=公開側のパス (主題 / 版のフォルダから)」の並び．
+#   スライドの html は配付版を写す (2026-12-06): 左側が PUB_DIST に並ぶ名前 (talk.mk では slide.html と別案) なら，
+#   $(PUB_DIST_DIR)/ (既定 _dist/．live.mk の配付版) の同じ名前のものを使う．書き方は slide.html=… のまま．
+#   talk/ の slide.html は教室版 (chalkboard と解答) なので公開しない．配布用 PDF (%-handout.pdf) も配付版から作る．
 #
 # 変えられる変数 (既定):
 #   PUB_ROOT   $(OXQ)/../talks       公開用リポジトリ (PUBLISHING.md があること)．ox-quarto と talks が同じ階層なら
@@ -23,6 +26,8 @@
 #   PUB_META   ../publish/meta.yml   講演の原本の meta.yml (主題の情報と editions．talks/PUBLISHING.md)
 #   PUB_FORBID _quarto/local         公開しない画像の置き場 (埋め込まれていないか照合する)
 #   PUB_STAGE  _publish              仮置き場 (git の対象外にする)
+#   PUB_DIST   (空．talk.mk では $(TALK).html と別案)   配付版から取る html の名前
+#   PUB_DIST_DIR _dist               配付版の置き場所 (live.mk の DIST_DIR)
 #   PUB_FIX    (空)                  固定された版を訂正するときの理由 (例 PUB_FIX="図 3 の出典を追記")
 #   PUB_HANDOUT_OPTS (空)            ノートなしの配布用 PDF を作るときの oxq-pdf.py の追加の指定
 #                                    (例 --grid 4x2 や --per-page 4．org の #+QUARTO_OPTIONS: handout-grid:4x2 より優先)
@@ -78,12 +83,18 @@ PUB_RUN     = $(UV) run --quiet --script
 PUB_T_DIR   = $(PUB_STAGE)/topic/$(PUB_ID)
 PUB_T_NOTES = $(PUB_STAGE)/topic/$(PUB_ID).notes.txt
 PUB_T_DEST  = $(PUB_ROOT)/$(PUB_ID)
-PUB_T_SRCS  = $(foreach p,$(PUB_FILES),$(word 1,$(subst =, ,$(p))))
+# 左側が PUB_DIST の名前なら $(PUB_DIST_DIR)/ の配付版にする
+PUB_DIST     ?=
+PUB_DIST_DIR ?= _dist
+pub_dist     = $(foreach p,$(1),$(if $(filter $(PUB_DIST),$(word 1,$(subst =, ,$(p)))),$(PUB_DIST_DIR)/$(p),$(p)))
+PUB_T_PAIRS = $(call pub_dist,$(PUB_FILES))
+PUB_E_PAIRS = $(call pub_dist,$(PUB_EDITION_FILES))
+PUB_T_SRCS  = $(foreach p,$(PUB_T_PAIRS),$(word 1,$(subst =, ,$(p))))
 
 PUB_E_DIR   = $(PUB_STAGE)/edition/$(PUB_ID)/$(PUB_EDITION)
 PUB_E_NOTES = $(PUB_STAGE)/edition/$(PUB_ID)/$(PUB_EDITION).notes.txt
 PUB_E_DEST  = $(PUB_ROOT)/$(PUB_ID)/$(PUB_EDITION)
-PUB_E_SRCS  = $(foreach p,$(PUB_EDITION_FILES),$(word 1,$(subst =, ,$(p))))
+PUB_E_SRCS  = $(foreach p,$(PUB_E_PAIRS),$(word 1,$(subst =, ,$(p))))
 
 # rsync: 主題の部分では版のフォルダと作られる頁を消さない．版では作られる頁だけを残す
 PUB_RSYNC          = rsync -rlpt --checksum --delete --exclude=/index.html
@@ -91,8 +102,10 @@ PUB_RSYNC_KEEP_EDS = --exclude='/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
 
 # ノートなしの配布用 PDF (公開用)．*_FILES に <名前>-handout.pdf=… と書けば，ここで作る
 # (講演の Makefile に同じ名前の規則があればそちらが優先)．並べ方は PUB_HANDOUT_OPTS (例 --per-page 4)
-%-handout.pdf: %.qmd %.html $(PUB_TOOLS)oxq-pdf.py $(PUB_TOOLS)notes-handout.py
-	$(PYTHON) $(PUB_TOOLS)oxq-pdf.py $*.qmd --html $*.html --no-notes $(PUB_HANDOUT_OPTS) -o $@
+# PUB_DIST があれば (talk.mk) 配付版の html から作る (教室版の解答を載せない)
+PUB_HANDOUT_HTML = $(if $(strip $(PUB_DIST)),$(PUB_DIST_DIR)/)
+%-handout.pdf: %.qmd $(PUB_HANDOUT_HTML)%.html $(PUB_TOOLS)oxq-pdf.py $(PUB_TOOLS)notes-handout.py
+	$(PYTHON) $(PUB_TOOLS)oxq-pdf.py $*.qmd --html $(PUB_HANDOUT_HTML)$*.html --no-notes $(PUB_HANDOUT_OPTS) -o $@
 
 # 短い名前: 版で公開する配布用 PDF を作る．対象は PUB_EDITION_FILES の左側の *-handout.pdf (無ければ PUB_HANDOUT=… で指定)．
 # 名前はファイルの basename (slide-handout.pdf なら make slide-handout．講演の型の名前と同じ．2026-10-17) と，前からの talk-handout．
@@ -130,7 +143,7 @@ publish-edition-guard: publish-guard
 publish-stage: publish-guard $(PUB_T_SRCS)
 	@echo "== 主題 $(PUB_ID): 仮置き場 $(PUB_T_DIR)/"
 	@$(PUB_RUN) $(PUB_TOOLS)oxq-publish.py topic --id $(PUB_ID) --meta $(PUB_META) \
-	  --out $(PUB_T_DIR) --notes-out $(PUB_T_NOTES) $(PUB_FILES)
+	  --out $(PUB_T_DIR) --notes-out $(PUB_T_NOTES) $(PUB_T_PAIRS)
 
 publish-check: publish-stage
 	@echo "== 検査 ($(PUB_ROOT)/tools/check.py)"
@@ -152,7 +165,7 @@ publish-edition-stage: publish-edition-guard $(PUB_E_SRCS)
 	@echo "== 版 $(PUB_ID)/$(PUB_EDITION): 仮置き場 $(PUB_E_DIR)/"
 	@$(PUB_RUN) $(PUB_TOOLS)oxq-publish.py edition --id $(PUB_ID) --edition $(PUB_EDITION) \
 	  --meta $(PUB_META) --out $(PUB_E_DIR) --dest $(PUB_E_DEST) --fix "$(PUB_FIX)" \
-	  --notes-out $(PUB_E_NOTES) $(PUB_EDITION_FILES)
+	  --notes-out $(PUB_E_NOTES) $(PUB_E_PAIRS)
 
 publish-edition-check: publish-edition-stage
 	@echo "== 検査 ($(PUB_ROOT)/tools/check.py)"

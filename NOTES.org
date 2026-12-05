@@ -837,6 +837,26 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - 確かめ (クラウド): samples の make -n full が前後で同じ (道具のパスを除く)，samples の qmd が同じ (yaml の math-fit の行を除く)，
   雛形の講演で新しい書き方と古い書き方の両方で make -n と PUB_ROOT・THEME が同じ．
 
+** 教室版と配付版: 名前は同じで置き場所で分ける (_quarto/mk/live.mk，_quarto/yaml/live.yaml．2026-12-06)
+- ユーザーの相談: 講演でも，公開は配付版にし，talk/ の中のものは講演で使う chalkboard 付きにしたい．oxq-chalk.py の -chalk の名前は紛らわしい．
+  案 A (名前で分ける: -live など)，B (名前は同じで置き場所で分ける) から B にした．talk/ の slide.html を直接送ることはないので教室版に変わってよい (ユーザー)．
+- 教室版: ~quarto render slide.qmd --to revealjs --metadata-file _quarto/yaml/live.yaml~ → ~slide.html~ と ~slide_files/~ (chalkboard (whiteboard)，answers: true，
+  embed-resources: false)．--metadata-file の format: revealjs: は front matter の同じ key より強く，ほかの key は残る (クラウドで確かめた)．
+  ~-M chalkboard:true~ はトップに入るだけで効かない (embed-resources: true にも負ける) ので metadata-file にした．qmd の写しは要らない．
+- 配付版: ~$(DIST_DIR)/%.html~ (live.mk の型の規則．既定 _dist/)．同じフォルダで slide.qmd をそのまま組むと教室版の slide.html と slide_files/ を
+  上書きして消すので，~<名前>--dist.qmd~ に写して組み，html を ~_dist/<名前>.html~ に移す (写しと付属のフォルダは消す)．~--output-dir~ も同じ理由で使えない
+  (組んでから移すので，その場の教室版を消す)．_dist/slide.html を手元で開くと ../demo/ の相対パスがずれる (公開の先では合う)．
+- talk.mk: live.mk を読み，スライドの規則に ~$(OXQ_LIVE)~．~make dist~．~PUB_DIST~ (デッキの html の名前) と ~PUB_DIST_DIR~ を publish.mk に渡す．
+  スナップショットも配付版 (~SNAP_LIGHT~ / ~SNAP_FULL~ の ~$(DIST_DIR)/$(TALK).html~．写しの中では talk/slide.html)．clean は _dist も．
+  ノート付きの PDF (slide-notes．手元用) は教室版のまま．
+- publish.mk: ~*_FILES~ の左側が ~PUB_DIST~ の名前なら ~$(PUB_DIST_DIR)/~ の配付版を写す (~pub_dist~．書き方は slide.html=… のまま)．
+  ~%-handout.pdf~ も PUB_DIST があれば配付版の html から．PUB_DIST が空 (publish.mk だけの Makefile．samples/publish) なら前のまま．
+- oxq-chalk.py (2026-12-04) は消した (この仕組みに置き換え)．samples は ~make slide-live~ (html/live/slide-sample.html と _files/)．
+- 講義 (courses) は Makefile に ~include _quarto/mk/live.mk~ を足し，html の規則を ~quarto render $< --to revealjs $(OXQ_LIVE)~ に，hugo への同期を ~_dist/~ からにする (to-lectures)．
+- 確かめ (クラウド): 雛形の講演で make slide → slide.html に chalkboard の設定と解答の頁，slide_files/．make dist → _dist/slide.html に無い (1 本の html)．
+  make -n slide-handout は ~--html _dist/slide.html~，publish-edition-stage は ~_dist/slide.html=talk/x.html~，snapshot は ~_dist/slide.html~．
+  VM で samples/publish/test.sh が 149/149 (雛形の試験: slide-handout は _dist/ から，make dist，make slide の live.yaml を足した．スナップショットの試験は _dist/slide.html を置く)．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
