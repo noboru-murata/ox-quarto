@@ -295,7 +295,12 @@
     g(x)&=\exp\left( -\frac{x^{2}}{2} \right),\quad x\in\mathbb{R}
   \end{align}
 
-** 解答例
+# 解答: 見出しに :answer: を付けると，その頁は教室用の版 (tools/oxq-chalk.py．make slide-chalk) にだけ出る．
+#   配布用の html・PDF には出ない (組むときに落とす)．頁の一部なら #+begin_answer … #+end_answer．
+# 講義ごとの違い: 見出しに講義の名前のタグ (:mva: など) を付け，講義のフォルダの course.org に
+#   #+EXCLUDE_TAGS: utokyo noexport と書いて #+SETUPFILE: course.org で読む．頁の一部なら
+#   #+begin_course :only "mva" … #+end_course (その講義が EXCLUDE_TAGS に無ければ中身を出す)．
+** 解答例                                                            :answer:
 - 関数 integrate() を利用して定積分を計算
   #+attr_quarto: :echo true
   #+begin_src R
@@ -305,8 +310,6 @@
     #' 関数 e^(-x^2/2) を実軸全体で積分 (Gauss積分)
     integrate(\(x) exp(-x^2/2), -Inf, Inf) # sqrt(2*pi)
   #+end_src
-
-** COMMENT 解答例 (配布前は COMMENT にしておく)
 
 
 * 次回の予定

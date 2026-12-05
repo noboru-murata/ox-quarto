@@ -48,6 +48,14 @@
   :type '(choice string (const nil))
   :group 'ox-quarto-ext)
 
+;; (3) :answer: タグの付いた見出しは，その節 (頁) ごと解答にする (2026-12-05)．
+;;     front matter に answers: true があるときだけ出る (Quarto の条件付きの内容．
+;;     #+begin_answer と同じ．ox-quarto-ext-block.el)．
+(defcustom ox-quarto-ext-answer-tag "answer"
+  "見出しを節ごと解答にする (answers: のときだけ出す) org タグ。"
+  :type 'string
+  :group 'ox-quarto-ext)
+
 (defun ox-quarto-ext-headline--append (line attr)
   "LINE の末尾に ATTR を足す。既に同じ属性で終わっていれば何もしない。
 古い設定が残っていて属性が二重に付くのを防ぐための保険。"
@@ -58,10 +66,31 @@
     line))
 
 (defun ox-quarto-ext-headline (headline contents info)
+  "Transcode HEADLINE; 見出しに :answer: のタグがあれば節ごと解答の div で囲む．"
+  (let ((out (ox-quarto-ext-headline--1 headline contents info)))
+    (if (and (member ox-quarto-ext-answer-tag (org-export-get-tags headline info))
+             (org-string-nw-p out))
+        (concat "\n::: {.content-visible when-meta=\"answers\"}\n"
+                (string-trim out "\n+" "\n+") "\n\n:::\n\n")
+      out)))
+
+(defun ox-quarto-ext-headline--strip-tags (out)
+  "OUT の最初の見出しの行の末尾のタグ (`org-md-headline' が「題     :tag:」と足す) を外す (2026-12-05)．
+講義の切り替え (:mva: など) や :answer: のタグがスライドの見出しに出ないように．"
+  (if (string-match "^#+ .*$" out)
+      (let* ((b (match-beginning 0)) (e (match-end 0))
+             (line (substring out b e)))
+        (if (string-match "[ \t]+:[[:alnum:]_@#%:]+:[ \t]*\\'" line)
+            (concat (substring out 0 b) (substring line 0 (match-beginning 0)) (substring out e))
+          out))
+    out))
+
+(defun ox-quarto-ext-headline--1 (headline contents info)
   "Transcode HEADLINE, honouring :QUARTO_ATTR: and the notitle tag.
 `org-md-headline' の戻り値は改行で始まることがあるため、先頭一致ではなく
 最初の `#' 始まりの行を探して処理する。"
-  (let* ((out     (org-md-headline headline contents info))
+  (let* ((out     (ox-quarto-ext-headline--strip-tags
+                   (org-md-headline headline contents info)))
          (attr    (org-element-property :QUARTO_ATTR headline))
          (notitle (member ox-quarto-ext-notitle-tag
                           (org-export-get-tags headline info))))

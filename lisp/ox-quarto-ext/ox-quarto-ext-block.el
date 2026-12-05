@@ -105,6 +105,23 @@
 ;;
 ;;   中央寄せにするのは _quarto/lib/text-center.lua (html / revealjs は
 ;;   text-align、LaTeX は center 環境、typst は align)。
+;;
+;; ■ 解答と講義ごとの違い (2026-12-05)
+;;
+;;   #+begin_answer … #+end_answer は，front matter に answers: true があるときだけ出す
+;;   (Quarto の条件付きの内容．組むときに落とすので html にも PDF にも残らない)．
+;;     #+begin_answer        →  ::: {.content-visible when-meta="answers"}
+;;     解答例                     ::: {.answer}
+;;     #+end_answer               解答例
+;;                                :::
+;;                                :::
+;;   見出しごと (頁ごと) なら見出しに :answer: のタグ (ox-quarto-ext-headline.el)．
+;;   answers: true を書くのは tools/oxq-chalk.py (教室用の版)．いつも出すなら org に #+QUARTO_OPTIONS: answers:true．
+;;
+;;   #+begin_course :only "mva" … #+end_course は，その講義の名前 (タグ) が #+EXCLUDE_TAGS に
+;;   入っていれば中身ごと落とし，入っていなければ中身だけを出す (div にしない)．
+;;   講義のフォルダごとの course.org (#+EXCLUDE_TAGS: utokyo noexport) を #+SETUPFILE で読む使い方を想定．
+;;   :only に名前を並べたら，どれか 1 つでも落とされていなければ出す．見出しごとなら見出しにタグを付ける (Org の標準)．
 
 ;;; Code:
 
@@ -177,6 +194,37 @@ nil なら Quarto の既定 (帯に既定の題とアイコン) のまま。"
 :title は callout では div の中の ## 見出しに、それ以外では属性 title にする。
 abstract のブロックは本文に出さず、front matter の abstract: に回す
 \(`ox-quarto-ext-block--abstract-template')。"
+  (pcase (org-element-property :type special-block)
+    ("answer" (ox-quarto-ext-block--answer contents))
+    ("course" (ox-quarto-ext-block--course special-block contents info))
+    (_ (ox-quarto-ext-block--special special-block contents info))))
+
+(defun ox-quarto-ext-block--fix-heading-escape (contents)
+  "div の中の見出しが効くよう，見出しの形 (行頭の \\# の後に # と空白) の \\# だけを # に戻す．"
+  (replace-regexp-in-string "^\\\\#\\(#*[ \t]\\)" "#\\1" (or contents "")))
+
+(defconst ox-quarto-ext-answer-open
+  "::: {.content-visible when-meta=\"answers\"}\n"
+  "解答を囲む div の頭 (front matter の answers: が真のときだけ Quarto が出す)．")
+
+(defun ox-quarto-ext-block--answer (contents)
+  "#+begin_answer の中身を，answers: のときだけ出る div にする．"
+  (concat ox-quarto-ext-answer-open
+          "::: {.answer}\n"
+          (ox-quarto-ext-block--fix-heading-escape contents)
+          ":::\n:::\n"))
+
+(defun ox-quarto-ext-block--course (special-block contents info)
+  "#+begin_course :only \"名前 …\" の中身を，その講義が #+EXCLUDE_TAGS で落とされていなければ出す．"
+  (let* ((attrs (ox-quarto-ext-block--attrs special-block))
+         (only (split-string (ox-quarto-ext-block--plain-value (or (plist-get attrs :only) "")) "[ \t,]+" t))
+         (excluded (plist-get info :exclude-tags)))
+    (if (and only (seq-every-p (lambda (c) (member c excluded)) only))
+        ""
+      (ox-quarto-ext-block--fix-heading-escape contents))))
+
+(defun ox-quarto-ext-block--special (special-block contents info)
+  "abstract とそれ以外の特殊ブロック (`ox-quarto-ext-special-block' から)．"
   (if (equal (org-element-property :type special-block) "abstract")
       (progn
         (plist-put info :ox-quarto-ext-abstract

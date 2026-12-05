@@ -9,7 +9,7 @@
 Quarto の chalkboard (reveal.js の chalkboard) は embed-resources: true と一緒に使えない
 (Quarto が「not compatible with self-contained output」で止まる)．そこで qmd の写し
 (slide01-chalk.qmd) の front matter の format: の revealjs: で embed-resources: false と
-chalkboard: を書き，quarto render --to revealjs で組む．写しの qmd は組んだら消す (--keep で残す)．
+chalkboard: を書き，演習の解答 (#+begin_answer と :answer: の見出し) を出す answers: true を書いて，quarto render --to revealjs で組む．写しの qmd は組んだら消す (--keep で残す)．
 html は slide01-chalk_files/ (reveal.js や図) と一緒に置いて開く (html だけを動かすと開けない)．
 
 教室で (Quarto の chalkboard のキー):
@@ -21,10 +21,11 @@ html は slide01-chalk_files/ (reveal.js や図) と一緒に置いて開く (ht
 
 使い方:
     oxq-chalk.py QMD [QMD ...] [--suffix -chalk] [--theme chalkboard|whiteboard]
-                 [--src 保存した.json] [--no-buttons] [--keep] [--no-render] [--quarto quarto]
+                 [--src 保存した.json] [--no-buttons] [--no-answers] [--keep] [--no-render] [--quarto quarto]
   --theme       黒板の見た目 (既定 whiteboard: 白地にペン．chalkboard は黒板にチョーク)
   --src         D で保存した json を読み込んで，書いた状態から始める (qmd からの相対のパス)
   --no-buttons  左下のボタンを出さない (キーだけで使う)
+  --no-answers  解答を出さない (既定は出す．配布用の slide01.html には解答が出ない)
   --no-render   写しの qmd を作るだけ (--keep と同じく qmd を残す)
 毎回 org に書いておくなら，代わりに #+QUARTO_REVEALJS_OPTIONS: chalkboard:true embed-resources:false
 (配布用の html も 1 本でなくなる)．
@@ -110,6 +111,14 @@ def rewrite(fm, theme, src, buttons):
     return fm
 
 
+def set_answers(fm, on):
+    """front matter の頭の answers: を置き換える (無ければ足す)．"""
+    fm = [s for s in fm if not re.match(r'^answers:', s)]
+    if on:
+        fm.append('answers: true                # oxq-chalk: 演習の解答を出す')
+    return fm
+
+
 def main():
     ap = argparse.ArgumentParser(description='講義の qmd から教室用の chalkboard 付き revealjs を作る')
     ap.add_argument('qmd', nargs='+')
@@ -117,6 +126,7 @@ def main():
     ap.add_argument('--theme', choices=['chalkboard', 'whiteboard'], default='whiteboard')
     ap.add_argument('--src', help='D で保存した json (qmd からの相対のパス)')
     ap.add_argument('--no-buttons', action='store_true')
+    ap.add_argument('--no-answers', action='store_true', help='解答を出さない')
     ap.add_argument('--keep', action='store_true', help='写しの qmd を残す')
     ap.add_argument('--no-render', action='store_true')
     ap.add_argument('--quarto', default='quarto')
@@ -136,7 +146,7 @@ def main():
             print(f'oxq-chalk: {q} に front matter が無い', file=sys.stderr)
             rc = 1
             continue
-        fm = rewrite(fm, a.theme, a.src, not a.no_buttons)
+        fm = set_answers(rewrite(fm, a.theme, a.src, not a.no_buttons), not a.no_answers)
         dst = src.with_name(src.stem + a.suffix + '.qmd')
         dst.write_text('\n'.join(['---'] + fm + rest), encoding='utf-8')
         if a.no_render:

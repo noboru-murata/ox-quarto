@@ -785,6 +785,21 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - 確かめたこと (クラウド．playwright): C で書いて線が出る，B で白板に書ける，q で肉球，C を 2 度押した後も → で頁が進む．
 - いつも使うなら org で ~#+QUARTO_REVEALJS_OPTIONS: chalkboard:true embed-resources:false~ (配布用も 1 本でなくなる)．
 
+** 演習の解答と講義ごとの違い (2026-12-05)
+- ユーザーの相談: 1 つの org を 2 つの講義で使い，節を COMMENT で出し入れしていた．演習の解答も web に置かないように COMMENT で出し入れしていた．
+  案 (1-A タグ＋講義のフォルダの設定ファイル，1-B Makefile の変数，1-C Quarto の条件．2-A 組むときに落とす，2-B 書き出しで落とす，2-C 解答を別ファイル) から
+  1-A と 2-A にした．採点しない演習なので，org や qmd (hugo の src/ に写る) に解答が残るのはかまわない (ユーザーの判断)．
+- 解答 (2-A): ~#+begin_answer~ → ~::: {.content-visible when-meta="answers"}~ の中に ~::: {.answer}~ (block.el)．見出しの ~:answer:~ は節ごと同じ div で囲む (headline.el)．
+  Quarto は条件が偽なら中身を出力から消す (CSS で隠すのではない．クラウドで確かめた)．div の中の見出しも頁になる (解答の頁)．
+  ~-M answers:true~ (コマンド行) でも効くが，~-M oxq.answers:true~ のような入れ子の名前は効かなかったので平らな ~answers~ にした．
+  教室用の ~tools/oxq-chalk.py~ が写しの front matter に ~answers: true~ を書く (~--no-answers~)．knitr のチャンクは配布用でも動く (出力だけ消える)．
+- 講義ごと (1-A): Org の ~#+EXCLUDE_TAGS~ をフォルダごとの ~course.org~ に書き ~#+SETUPFILE~ で読む (SETUPFILE の相対パスは org の場所から)．
+  ~EXCLUDE_TAGS~ を書くと既定の noexport が外れるので並べて書く．頁の一部は ~#+begin_course :only "mva"~ (block.el．~:exclude-tags~ を見て，
+  並べた名前がすべて落とされていれば中身ごと落とす．div にはしない)．
+- 見出しのタグ: 前は ~org-md-headline~ が「## 題     :mva:」とタグを見出しに残していた (~:ignore:~ と ~:notitle:~ 以外は使っていなかったので目立たなかった)．
+  headline.el で最初の見出しの行の末尾のタグを外すようにした．samples の 5 つの qmd は変わらない．
+- 例は slide-sample.org の「解答例」(~:answer:~)．確かめたこと (クラウド): 配布用に解答の文字が無く教室用にある，course の切り替えで頁と文が入れ替わる．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
