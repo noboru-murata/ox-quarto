@@ -334,6 +334,10 @@ ok "PUB_DIST の slide.html は _dist/ から写す (../demo/ の iframe があ�
 is "仮置き場のスライドは配付版" grep -q 'content="dist-copy"' "$T/_publish/edition/publish-sample/2030-03-02/talk/publish-sample.html"
 ok "PUB_DIST が空なら talk/ の slide.html (前のまま)" 2030-03-01 publish-edition-check PUB_EDITION=2030-03-02
 is "仮置き場のスライドは talk/ のもの" not grep -q 'content="dist-copy"' "$T/_publish/edition/publish-sample/2030-03-02/talk/publish-sample.html"
+cp "$T/slide.html" "$T/_work/slide.orig.html"
+sed 's|<head>|<head><meta name="oxq-deck" content="live">|' "$T/_work/slide.orig.html" > "$T/slide.html"
+ng "教室版 (oxq-deck: live) のスライドは talks の check.py が止める" "教室版のスライド" 2030-03-01 publish-edition-check PUB_EDITION=2030-03-02
+cp "$T/_work/slide.orig.html" "$T/slide.html"
 rm -rf "$T/_dist"
 
 ## 講演の雛形 samples/talk/Makefile と _quarto/mk/talk.mk (make -n で組み立てだけを見る．emacs と quarto は要らない) ----
