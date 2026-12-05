@@ -203,13 +203,14 @@ is "  companion.pdf ができた" test -f "$T/companion.pdf"
 ng "決まらなければ止まる" "配布用 PDF が決まらない" 2030-01-10 talk-handout \
    PUB_EDITION_FILES="slide.html=talk/publish-sample.html"
 
-say "-- PUB_ROOT の既定 (publish.mk の 2 段上の talks．講演のフォルダの深さによらない)"
-L="$WORK/layout"; rm -rf "$L"; mkdir -p "$L/ox-quarto" "$L/talks" "$L/talk_materials/x/talk" "$L/y/talk"
-cp -R "$OXQ/tools" "$L/ox-quarto/"; : > "$L/talks/PUBLISHING.md"
+say "-- PUB_ROOT の既定 (OXQ の ../talks．講演のフォルダの深さによらない．_quarto のリンクから ox-quarto を探す)"
+L="$WORK/layout"; rm -rf "$L"; mkdir -p "$L/ox-quarto/_quarto" "$L/ox-quarto/_extensions" "$L/talks" "$L/talk_materials/x/talk" "$L/y/talk"
+cp -R "$OXQ/_quarto/mk" "$L/ox-quarto/_quarto/"; : > "$L/talks/PUBLISHING.md"
 printf 'print-root:\n\t@echo "$(PUB_ROOT)"\n\t@test -f "$(PUB_ROOT)/PUBLISHING.md"\n' > "$L/print.mk"
 for d in talk_materials/x/talk:../../../ox-quarto y/talk:../../ox-quarto; do
   dir=${d%%:*}; oxq=${d#*:}
-  printf 'OXQ ?= %s\nPUB_ID := x\nPUB_EDITION_FILES := slide-handout.pdf=talk/x-handout.pdf\ninclude $(OXQ)/tools/publish.mk\n' "$oxq" > "$L/$dir/Makefile"
+  ln -s "$oxq/_quarto" "$L/$dir/_quarto"
+  printf 'PUB_ID := x\nPUB_EDITION_FILES := slide-handout.pdf=talk/x-handout.pdf\ninclude _quarto/mk/publish.mk\n' > "$L/$dir/Makefile"
   n=$((n + 1)); if (cd "$L/$dir" && make --no-print-directory -f Makefile -f "$L/print.mk" print-root) >"$LOG/$n.log" 2>&1; then good "  $dir から talks が見つかる ($(head -1 "$LOG/$n.log"))"; else bad "  $dir から talks が見つかる"; fi
 done
 n=$((n + 1)); if (cd "$L/y/talk" && make --no-print-directory -f Makefile -f "$L/print.mk" print-root PUB_ROOT=/nonexistent) >"$LOG/$n.log" 2>&1; then bad "  PUB_ROOT=… で変えられる (止まるはずが通った)"; else good "  PUB_ROOT=… で変えられる"; fi
@@ -243,15 +244,15 @@ ok "書かなければ今と同じ (指定なし = 6 枚)" 2030-01-10 _work/d-ha
 is "  --grid も --per-page も渡さない" sh -c "grep -q -- '--no-notes' '$LOG/$n.log' && ! grep -q -- '--grid\|--per-page' '$LOG/$n.log'"
 ng "handout-grid の形が違えば止まる" "段x列" 2030-01-10 _work/b-handout.pdf PUB_HANDOUT_OPTS=-n
 printf -- '---\ntitle: n\nnotes-pdf-detail: t\nnotes-pdf-layout: side\n---\n' > "$T/_work/n.qmd"; : > "$T/_work/n.html"
-n=$((n + 1)); if (cd "$T" && python3 "$OXQ/tools/oxq-pdf.py" _work/n.qmd --html _work/n.html -n) >"$LOG/$n.log" 2>&1 \
+n=$((n + 1)); if (cd "$T" && python3 "$OXQ/_quarto/bin/oxq-pdf.py" _work/n.qmd --html _work/n.html -n) >"$LOG/$n.log" 2>&1 \
    && grep -q -- '--notes-detail' "$LOG/$n.log"; then good "ノート付き: notes-pdf-detail:t で --notes-detail を渡す"; else bad "ノート付き: notes-pdf-detail:t で --notes-detail を渡す"; fi
-n=$((n + 1)); if (cd "$T" && python3 "$OXQ/tools/oxq-pdf.py" _work/d.qmd --html _work/d.html -n) >"$LOG/$n.log" 2>&1 \
+n=$((n + 1)); if (cd "$T" && python3 "$OXQ/_quarto/bin/oxq-pdf.py" _work/d.qmd --html _work/d.html -n) >"$LOG/$n.log" 2>&1 \
    && ! grep -q -- '--notes-detail' "$LOG/$n.log"; then good "ノート付き: 書かなければ渡さない (.detail は省く)"; else bad "ノート付き: 書かなければ渡さない"; fi
-n=$((n + 1)); if (cd "$T" && python3 "$OXQ/tools/oxq-pdf.py" _work/n.qmd --html _work/n.html --no-notes -n) >"$LOG/$n.log" 2>&1 \
+n=$((n + 1)); if (cd "$T" && python3 "$OXQ/_quarto/bin/oxq-pdf.py" _work/n.qmd --html _work/n.html --no-notes -n) >"$LOG/$n.log" 2>&1 \
    && ! grep -q -- '--notes-detail\|--layout' "$LOG/$n.log"; then good "ノートなし: notes-pdf-* は渡さない"; else bad "ノートなし: notes-pdf-* は渡さない"; fi
 PATH=$OPATH; export PATH
 n=$((n + 1))
-if python3 - "$OXQ/tools/notes-handout.py" >"$LOG/$n.log" 2>&1 <<'PY2'
+if python3 - "$OXQ/_quarto/bin/notes-handout.py" >"$LOG/$n.log" 2>&1 <<'PY2'
 import importlib.util, sys
 s = importlib.util.spec_from_file_location("nh", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
 ok = True
@@ -325,10 +326,11 @@ ng "?… の前のファイルが無ければ止まる" "のファイルがな�
 sed 's|demo/sample-demo.html?set=a&embed|https://example.org/x.html?set=a|' "$T/_work/query-meta.yml" > "$T/_work/query-url.yml"
 ng "items の path に URL は書けない" "フォルダの中の相対パス" 2030-01-15 publish-edition-check PUB_ID=empty-sample PUB_META=_work/query-url.yml PUB_FILES=
 
-## 講演の雛形 samples/talk/Makefile と tools/talk.mk (make -n で組み立てだけを見る．emacs と quarto は要らない) ----
+## 講演の雛形 samples/talk/Makefile と _quarto/mk/talk.mk (make -n で組み立てだけを見る．emacs と quarto は要らない) ----
 say "== 講演の雛形 (talk.mk)"
 K="$WORK/talkmk/k/talk"; mkdir -p "$K" "$WORK/talkmk/k/demo"
 sed 's/<topic-id>/my-topic/' "$OXQ/samples/talk/Makefile" > "$K/Makefile"
+ln -s "$OXQ/_quarto" "$K/_quarto"; ln -s "$OXQ/_extensions" "$K/_extensions"   # 雛形を写す講演は先にリンクを張る (oxq-init.sh)
 touch "$K/slide.org" "$K/companion.org" "$K/slide-a.org" "$WORK/talkmk/k/demo/d.html"
 printf '@book{a,title={x}}\n' > "$WORK/talkmk/lib.bib"
 # tm 説明 期待する文 [make の引数…]: 雛形の講演で make を走らせ，記録に期待する文があること
@@ -355,8 +357,9 @@ tm "make snapshot (oxq-snapshot.sh)" "を作った" snapshot SNAP=2030-02-01
 is "スナップショットに talk/，demo/，SOURCE，MEMO.org" test -f "$WORK/talkmk/k/snapshots/2030-02-01/talk/slide.html" -a -f "$WORK/talkmk/k/snapshots/2030-02-01/demo/d.html" -a -f "$WORK/talkmk/k/snapshots/2030-02-01/SOURCE" -a -f "$WORK/talkmk/k/snapshots/2030-02-01/MEMO.org"
 tm "同じ名前のスナップショットは止まる" "既にある" snapshot SNAP=2030-02-01
 tm "make help" "make slide-handout" help
+# 古い書き方 (OXQ と tools/ のリンク．移行の間) でも動くこと
 printf 'OXQ ?= ../../../ox-quarto\nTALK := slide\nPUB_ID := my-topic\nPUB_FILES :=\ninclude $(OXQ)/tools/publish.mk\n' > "$K/Makefile.old"
-tm "publish.mk だけの Makefile でも版が未定で slide-handout (TALK から)" "no-notes *-o slide-handout.pdf" -n -f Makefile.old slide-handout
+tm "publish.mk だけの古い Makefile (tools/ のリンク) でも版が未定で slide-handout (TALK から)" "no-notes *-o slide-handout.pdf" -n -f Makefile.old slide-handout
 
 ## 議論用 (非公開) の写し: make publish-draft (oxq-draft.py) ----------------
 if command -v npx >/dev/null 2>&1 && command -v qpdf >/dev/null 2>&1; then

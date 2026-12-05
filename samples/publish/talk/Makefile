@@ -29,7 +29,7 @@ PUB_EDITION_FILES := slide.html=talk/publish-sample.html \
 DRAFT_ROOT ?= ../_drafts
 DRAFT_SRC  ?= ../_snapshots
 DRAFT_PASS ?= _work/draft.pass
-include $(OXQ)/tools/publish.mk
+include $(OXQ)/_quarto/mk/publish.mk
 
 # PDF は quarto を使わずに mkpdf.py で作る (publish.mk の %-handout.pdf より，こちらが優先)
 slide-handout.pdf: slide.html ../mkpdf.py

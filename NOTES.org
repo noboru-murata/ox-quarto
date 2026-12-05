@@ -813,6 +813,30 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   ~--fig-text-height~ と ~.fig-text-short~．parts.scss)．
 - _quarto/local/talk-waseda.yaml (git の外) にも math-fit.html を足した．
 
+** tools/ を _quarto/mk と _quarto/bin に移した (2026-12-05)
+- ユーザーの希望．講演・講義のフォルダは _quarto と _extensions を ox-quarto へリンクしているのに，Makefile は ~OXQ ?= ../../../ox-quarto~ と
+  深さを書いて ~$(OXQ)/tools/…~ を読んでいた (深さがリンクと Makefile の 2 か所)．案 A (~_quarto/../tools~ で辿る)，B (_quarto の下へ移す)，
+  C (ox-quarto を 1 本リンク)，D (環境変数) から B にした．公開の仕組みの Cowork に相談して同意をもらった (_meta to-publishing 2026-12-05．
+  talk.mk・publish.mk・oxq-publish.py などもこちらでまとめて移す．mk/ と bin/ の 2 つ．公開用の python も bin/ に混ぜる)．
+- 置き方: ~_quarto/mk/~ (export.mk talk.mk notes.mk publish.mk．include するもの)，~_quarto/bin/~ (実行するもの)．lisp/ は動かさない．
+  ~tools/<名前>~ は ~../_quarto/{mk,bin}/<名前>~ へのリンクとして残す (古い Makefile と スキル latex-to-mathjax-org のため．全部が移ったら消す)．
+- 自分の場所は ~$(dir $(realpath $(lastword $(MAKEFILE_LIST))))~ (abspath は文字の上で .. を畳むので talk/_quarto/mk/../.. が talk/ になる)．
+  ~OXQ ?= $(realpath <mk>/../..)~，~OXQ_BIN ?= $(OXQ)/_quarto/bin~ (export.mk．publish.mk は単独でも読まれるので同じ既定を持つ)．
+  ~PUB_TOOLS~ は ~$(OXQ_BIN)/~ (前からの名前)．~PUB_ROOT~ / ~DRAFT_ROOT~ の既定は ~$(OXQ)/../talks~，~$(OXQ)/../drafts~ (深さによらない)．
+  OXQ が realpath の絶対パスになるので make -n の文字は変わる (比べるときは OXQ の部分を置き換える)．公開する頁や meta.yml には入らない．
+- python は ~Path(__file__).resolve()~ で (oxq-bib.py は parents[2]，oxq-palette-check.py は parents[1] / scss)．export-batch.el は
+  ~file-truename~ で解いてから 3 段上．oxq-snapshot.sh の OXQ の既定もこの道具の場所から．
+- THEME (作り直しの判断) から ~_quarto/mk/%~ と ~_quarto/bin/%~ を外した (__pycache__ などで無駄に組み直さない)．
+- export.mk の ELISP に ~_quarto/yaml/*.yaml~ を足した (front matter の yaml を直したら書き出し直す．math-fit のとき touch が要った)．
+- 新しく ~_quarto/bin/oxq-init.sh~: 作業のフォルダに _quarto と _extensions のリンクを相対パスで張る (notes.mk の make links もこれ)．
+- 雛形: samples/talk/Makefile と samples/notes/Makefile は ~include _quarto/mk/…~ で OXQ を書かない．samples/publish/test.sh の
+  深さの試験はリンクを張って OXQ なしで，~Makefile.old~ は古い書き方 (~$(OXQ)/tools/publish.mk~) のまま (リンクの確かめ)．
+- samples/publish/talk には _quarto のリンクが無い (test.sh が rsync で写す) ので，~include $(OXQ)/_quarto/mk/publish.mk~ のまま (OXQ は test.sh が渡す)．
+- 確かめ (VM): ~sh samples/publish/test.sh $HOME/t/pub~ が 147/147 (hugo が無いので 156 でなく 147)．全講演の talk/ と research/ で
+  ~make -n~ と ~make -n help~ が古い木 (git archive) と前後で同じ (OXQ の書き方の違いを除く)．
+- 確かめ (クラウド): samples の make -n full が前後で同じ (道具のパスを除く)，samples の qmd が同じ (yaml の math-fit の行を除く)，
+  雛形の講演で新しい書き方と古い書き方の両方で make -n と PUB_ROOT・THEME が同じ．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

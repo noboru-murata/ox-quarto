@@ -1,7 +1,7 @@
 # talk/Makefile — 講演の雛形 (ox-quarto/samples/talk/Makefile を講演の talk/ に写して，<…> の所を直す)
 #
 # 型は _meta/handoff-talks.md (slide.org → slide.html，companion.org → companion.html / .pdf)．
-# 規則は ox-quarto の tools/talk.mk にまとめてあり，ここには講演ごとの変数だけを書く．使い方は make help．
+# 規則は ox-quarto の _quarto/mk/talk.mk にまとめてあり，ここには講演ごとの変数だけを書く．使い方は make help．
 #
 #   make                 slide と companion
 #   make slide           スライド (slide.html)
@@ -15,11 +15,12 @@
 #   make publish-draft DRAFT=<名前>   議論用の写しを暗号化して drafts に (talks/PUBLISHING.md の 10)
 # macOS 同梱の make (3.81) で動くように書いている．並列 (-j) では動かさない．
 
-OXQ    ?= ../../../ox-quarto
+# _quarto と _extensions は ox-quarto へのリンク (はじめに sh <ox-quarto>/_quarto/bin/oxq-init.sh)．
+# 道具は _quarto/mk/talk.mk から ox-quarto を探すので OXQ は書かなくてよい (別の ox-quarto を使うときだけ OXQ := …)．
 TALK   := slide
 REPORT := companion
 
-# 講演に合わせて変えるもの (全部の一覧は ox-quarto/tools/talk.mk の先頭．値の後ろに # で注釈を書かない: 空白が値に入る)
+# 講演に合わせて変えるもの (全部の一覧は ox-quarto/_quarto/mk/talk.mk の先頭．値の後ろに # で注釈を書かない: 空白が値に入る)
 # 解説文がまだ無いうちは REPORT を空にする (make は slide だけ)
 #   REPORT :=
 # 比較用の別案のスライド (make alts)
@@ -40,6 +41,6 @@ PUB_FILES         :=
 # drafts (議論用の写し) の URL に出る名前．既定は PUB_ID
 # DRAFT_ID          := <URL に出してよい名前>
 
-include $(OXQ)/tools/talk.mk
+include _quarto/mk/talk.mk
 
 # 講演に固有の規則はここから下に (例: 文献ガイドの html)

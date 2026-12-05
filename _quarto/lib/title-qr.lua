@@ -2,7 +2,7 @@
 --
 -- front matter (org では #+QUARTO_QR / #+QUARTO_QR_CAPTION．ox-quarto-ext-frontmatter.el が書き出す):
 --   title-qr:
---     image: figs/qr-edition.svg       QR コードの画像 (tools/oxq-qr.py で作れる)
+--     image: figs/qr-edition.svg       QR コードの画像 (_quarto/bin/oxq-qr.py で作れる)
 --     caption: "https://…/talks/<主題>/<版>/"   画像の下の小さな文 (省略可．URL ならリンクにする)
 --
 -- 表紙は Quarto がひな形から作り，フィルタからは触れない．そこで文書の最後に隠した div を置き，

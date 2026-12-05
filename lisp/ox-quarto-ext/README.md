@@ -43,7 +43,7 @@ leaf を使わないなら次と同じ。
 
 - 読まれている場所は `(locate-library "ox-quarto")` と `(locate-library "ox-quarto-ext")` で確かめる。
 - submodule を取っていないと `(require 'ox-quarto)` が失敗する（`git submodule update --init`）。
-- コマンド行での書き出し（`tools/export-batch.el`）も同じ submodule を使う。
+- コマンド行での書き出し（`_quarto/bin/export-batch.el`）も同じ submodule を使う。
 
 ## 機能
 
@@ -184,7 +184,7 @@ ox-quarto 本体は center ブロックを持たず、ox-md はそれを丸ご�
 #+QUARTO_QR_CAPTION: https://noboru-murata.github.io/talks/<主題>/<版>/
 ```
 
-を front matter の `title-qr: {image: …, caption: …}` に書き出す。表紙の右下に置くのは `_quarto/lib/title-qr.lua`（talk.yaml / lecture.yaml の filters．revealjs のみ）。CAPTION は画像の下の小さな文で、URL ならリンクになる（省略可）。CAPTION だけ書くとエラー。画像は `tools/oxq-qr.py` で作れる。実装は `#+INSTITUTE:` と同じ options フィルタ。
+を front matter の `title-qr: {image: …, caption: …}` に書き出す。表紙の右下に置くのは `_quarto/lib/title-qr.lua`（talk.yaml / lecture.yaml の filters．revealjs のみ）。CAPTION は画像の下の小さな文で、URL ならリンクになる（省略可）。CAPTION だけ書くとエラー。画像は `_quarto/bin/oxq-qr.py` で作れる。実装は `#+INSTITUTE:` と同じ options フィルタ。
 
 ### org 側の入力支援（`ox-quarto-ext-install-org-settings`）
 

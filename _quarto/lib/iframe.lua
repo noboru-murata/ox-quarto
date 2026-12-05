@@ -34,7 +34,7 @@
 
      ■ 印刷 (?print-pdf) のときの代わりの札
        iframe の中身はその頁を開いたときに読む (下の data-iframe-src) ので，
-       ?print-pdf で頁を画像にする配布用の PDF (tools/notes-handout.py) や
+       ?print-pdf で頁を画像にする配布用の PDF (_quarto/bin/notes-handout.py) や
        reveal の PDF では空の枠になる．そこで iframe と同じ大きさの札を重ねておき，
        印刷のときだけ出す (scss/iframe.scss の html.print-pdf)．札の中身は
          title (無ければ「埋め込みのページ」)，div の中身 (PDF 用の代替テキスト．
@@ -44,7 +44,7 @@
        poster="figs/demo-thumb.png" (org の :poster) があれば，札の地にその画像を
        いっぱいに出し (縦横比のまま)，title とファイル名は下に小さく重ねる．
        画像は普通の <img> なので embed-resources で埋め込まれる．画面では出ない．
-       画像は tools/oxq-thumb.py で iframe の src (# 付き) を開いて撮れる．
+       画像は _quarto/bin/oxq-thumb.py で iframe の src (# 付き) を開いて撮れる．
 
      例: キャンバス全体に html を取り込む (:title は iframe の title 属性になる)
        ** デモ

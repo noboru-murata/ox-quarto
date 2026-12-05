@@ -279,4 +279,4 @@ org の `#+begin_notes` (`::: notes`) は revealjs では発表者表示 (S キ�
 - `margin`: 余白 (`.column-margin`．handout-latex / handout-typst の既定)．余白は頁をまたげないので数行まで
 - `hide`: 出さない / `plain`: 普通の段落
 
-ノートの長い講演は，スライドの画像とノートを並べた PDF を `tools/oxq-pdf.py` (`notes-pdf: slides`) で作る．
+ノートの長い講演は，スライドの画像とノートを並べた PDF を `_quarto/bin/oxq-pdf.py` (`notes-pdf: slides`) で作る．

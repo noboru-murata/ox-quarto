@@ -16,7 +16,7 @@ ORG      := org
 QMD_DIR  := quarto
 HTML_DIR := html
 PDF_DIR  := pdf
-EXPORT   := ../tools/export-batch.el
+EXPORT   := ../_quarto/bin/export-batch.el
 
 TALK     := talk-sample
 SLIDE    := slide-sample
@@ -29,8 +29,9 @@ PALETTES := jade indigo lavender mint amethyst garnet dracula logo
 LECTURE_PALETTES := indigo jade lavender mint amethyst garnet dracula
 
 # 作り直しの判断に使うファイル
-ELISP  := $(EXPORT) $(wildcard ../lisp/ox-quarto/*.el ../lisp/ox-quarto-ext/*.el)
-THEME  := $(wildcard ../_quarto/*/* ../_extensions/*/*/*)
+ELISP  := $(EXPORT) $(wildcard ../lisp/ox-quarto/*.el ../lisp/ox-quarto-ext/*.el ../_quarto/org/*.org ../_quarto/yaml/*.yaml)
+# _quarto/mk と _quarto/bin (道具) は見た目に関わらないので外す
+THEME  := $(filter-out ../_quarto/mk/% ../_quarto/bin/%,$(wildcard ../_quarto/*/* ../_extensions/*/*/*))
 ASSETS := $(wildcard $(ORG)/*.R $(ORG)/*.bib $(ORG)/data/* $(ORG)/figs/*)
 
 EXPORT_CMD = $(EMACS) --batch -Q -l $(CURDIR)/$(EXPORT)
@@ -125,13 +126,13 @@ $(REVEAL): $(HTML_DIR)/%.html: $(ORG)/%.qmd $(THEME) $(ASSETS) | $(HTML_DIR)
 	cd $(ORG) && $(QUARTO) render $*.qmd --to revealjs
 	mv -f $(ORG)/$*.html $@
 
-# 配布用の PDF は tools/oxq-pdf.py が front matter の notes-pdf で方式を選んで作る:
-#   slides   (talk の既定) スライドの画像と発表者ノートを並べる (tools/notes-handout.py．書き出し済みの revealjs を使う)
+# 配布用の PDF は _quarto/bin/oxq-pdf.py が front matter の notes-pdf で方式を選んで作る:
+#   slides   (talk の既定) スライドの画像と発表者ノートを並べる (_quarto/bin/notes-handout.py．書き出し済みの revealjs を使う)
 #   document (lecture の既定) Quarto の pdf 形式．ノートは slide-notes (lecture は枠で囲む)
 # slides の前提: uv (brew install uv．oxq-pdf.py は uv があれば notes-handout.py を uv run で動かし，playwright は uv が用意する)
 #   と Chromium (一度だけ: uv run --with playwright playwright install chromium)
-OXQ_PDF = cd $(ORG) && $(PYTHON) ../../tools/oxq-pdf.py
-PDF_TOOLS := ../tools/oxq-pdf.py ../tools/notes-handout.py ../_quarto/lib/slide-notes.lua
+OXQ_PDF = cd $(ORG) && $(PYTHON) ../../_quarto/bin/oxq-pdf.py
+PDF_TOOLS := ../_quarto/bin/oxq-pdf.py ../_quarto/bin/notes-handout.py ../_quarto/lib/slide-notes.lua
 $(PDF_DIR)/$(TALK)-notes.pdf: $(ORG)/$(TALK).qmd $(HTML_DIR)/$(TALK).html $(PDF_TOOLS) | $(PDF_DIR)
 	$(OXQ_PDF) $(TALK).qmd --html ../$(HTML_DIR)/$(TALK).html -o ../$@
 
@@ -161,8 +162,8 @@ $(TYPST_PDF): $(PDF_DIR)/%-sample-typst.pdf: $(ORG)/%-sample.org $(ELISP) $(THEM
 	rm -rf $(ORG)/$*-sample-typst.org $(ORG)/$*-sample-typst.qmd $(ORG)/$*-sample-typst_files
 
 # 講義の教室用 (chalkboard とペン)．1 本の html にできないので，_files/ も html/ へ移す
-$(HTML_DIR)/$(SLIDE)-chalk.html: $(ORG)/$(SLIDE).qmd ../tools/oxq-chalk.py $(THEME) $(ASSETS) | $(HTML_DIR)
-	cd $(ORG) && $(PYTHON) ../../tools/oxq-chalk.py $(SLIDE).qmd --quarto $(QUARTO)
+$(HTML_DIR)/$(SLIDE)-chalk.html: $(ORG)/$(SLIDE).qmd ../_quarto/bin/oxq-chalk.py $(THEME) $(ASSETS) | $(HTML_DIR)
+	cd $(ORG) && $(PYTHON) ../../_quarto/bin/oxq-chalk.py $(SLIDE).qmd --quarto $(QUARTO)
 	rm -rf $(HTML_DIR)/$(SLIDE)-chalk_files
 	mv -f $(ORG)/$(SLIDE)-chalk_files $(HTML_DIR)/
 	mv -f $(ORG)/$(SLIDE)-chalk.html $@

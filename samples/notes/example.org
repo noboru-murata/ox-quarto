@@ -10,7 +10,7 @@
 :END:
 
 # 頭書きのメモ
-# - _quarto/org/note.org (Tufte 形式．_quarto/yaml/note.yaml) を SETUPFILE にする．make は tools/notes.mk (このフォルダの Makefile)
+# - _quarto/org/note.org (Tufte 形式．_quarto/yaml/note.yaml) を SETUPFILE にする．make は _quarto/mk/notes.mk (このフォルダの Makefile)
 # - org の目次 (#+OPTIONS: toc:2 など) は使わない (note.yaml の目次と二重になる)
 # - 文献は引いた段落の横の余白に短い書誌 (著者 (年). 題. 誌名．_quarto/lib/cite-margin.lua)，ノートの最後に参考文献の一覧
 

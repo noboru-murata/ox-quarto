@@ -116,7 +116,7 @@
 ;;                                :::
 ;;                                :::
 ;;   見出しごと (頁ごと) なら見出しに :answer: のタグ (ox-quarto-ext-headline.el)．
-;;   answers: true を書くのは tools/oxq-chalk.py (教室用の版)．いつも出すなら org に #+QUARTO_OPTIONS: answers:true．
+;;   answers: true を書くのは _quarto/bin/oxq-chalk.py (教室用の版)．いつも出すなら org に #+QUARTO_OPTIONS: answers:true．
 ;;
 ;;   #+begin_course :only "mva" … #+end_course は，その講義の名前 (タグ) が #+EXCLUDE_TAGS に
 ;;   入っていれば中身ごと落とし，入っていなければ中身だけを出す (div にしない)．

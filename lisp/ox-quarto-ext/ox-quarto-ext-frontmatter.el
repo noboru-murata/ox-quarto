@@ -17,7 +17,7 @@
 ;;
 ;; #+QUARTO_QR: (画像のパス) と #+QUARTO_QR_CAPTION: (画像の下の短い文．URL ならリンク) は
 ;; front matter の title-qr: に書き出す．表紙の右下に置くのは _quarto/lib/title-qr.lua
-;; (講演の版の頁の QR コードを想定．画像は tools/oxq-qr.py で作れる)．
+;; (講演の版の頁の QR コードを想定．画像は _quarto/bin/oxq-qr.py で作れる)．
 ;;
 ;; どれも front matter の先頭に行を足す (`ox-quarto-ext--prepend-frontmatter'．QUARTO_FRONTMATTER が
 ;; yaml のファイル名なら中身を読んでから足す)．

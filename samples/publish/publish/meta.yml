@@ -6,7 +6,7 @@ lang: ja
 authors:
   - name: 試験 太郎
 abstract: >
-  ox-quarto の tools/publish.mk を，講演のリポジトリをつながずに試すための作り物．
+  ox-quarto の _quarto/mk/publish.mk を，講演のリポジトリをつながずに試すための作り物．
   内容に意味はない．
 license: CC-BY-NC-4.0
 publish:

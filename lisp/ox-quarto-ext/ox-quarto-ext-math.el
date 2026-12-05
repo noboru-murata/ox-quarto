@@ -34,7 +34,7 @@
 ;;
 ;; 行内数式の直後に数字が続く (\(x\)2) と，qmd の $x$2 を pandoc は数式と認めない．
 ;; 書き出すときに空の HTML コメントをはさむ ($x$<!---->2．html でも tex でも見た目は変わらない)．
-;; (tools/oxq-qmd-mathfix.py の後処理と同じこと．org の $x$ の書き方では org がそもそも数式と読まない．)
+;; (_quarto/bin/oxq-qmd-mathfix.py の後処理と同じこと．org の $x$ の書き方では org がそもそも数式と読まない．)
 
 ;;
 ;; 空行なしで隣り合う文と数式 (2026-10-17)．ox-md は要素の間に必ず空行を入れる (`org-md-separate-elements')

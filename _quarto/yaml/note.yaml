@@ -1,5 +1,5 @@
 # note — 研究ノート・調べ物のノート (Tufte 形式: 脚注・文献の書誌・図の見出し・補足の図を右の余白に)．PDF は LaTeX と html
-# 使い方: org の先頭で  #+SETUPFILE: _quarto/org/note.org   (make は tools/notes.mk．雛形は samples/notes/)
+# 使い方: org の先頭で  #+SETUPFILE: _quarto/org/note.org   (make は _quarto/mk/notes.mk．雛形は samples/notes/)
 #   PDF (LaTeX): quarto render X.qmd --to pdf / html: quarto render X.qmd --to html
 # handout-latex.yaml (Tufte 形式の解説文．手本は Quarto のギャラリーの Tufte Handout) をもとに，ノート向けに
 #   本文 11pt，節の番号あり，目次あり (html は左．右は余白の注に使う)，表題の紀要の形 (title-block.lua) と和文の著者名 (cjk-names.lua) にした．

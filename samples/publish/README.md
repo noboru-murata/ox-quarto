@@ -1,6 +1,6 @@
 # samples/publish — 公開の仕組みを試すための作り物の講演
 
-`tools/publish.mk` と `tools/oxq-publish.py`，公開側 (talks) の `tools/check.py` と `tools/build-index.py` を，
+`_quarto/mk/publish.mk` と `_quarto/bin/oxq-publish.py`，公開側 (talks) の `tools/check.py` と `tools/build-index.py` を，
 講演のリポジトリをつながずに試すためのもの．内容に意味はない．取り決めは talks の `PUBLISHING.md`．
 
     samples/publish/
@@ -45,7 +45,7 @@ samples/publish を作業用のフォルダに写して，その中で make を�
 - 主題の部分が空 (`PUB_FILES` が空，原本の `items: []`): `publish-all` が通り，主題は meta.yml と頁だけ，版も出る，
   もう一度 `make publish` しても版は消えない，talks の check.py を通る，一覧に出る．
   items の path にデモの指定 (`?…`) を付けられ，頁のリンクに残る．その前のファイルが無い，URL を書いたときは止まる
-- 講演の雛形 (`samples/talk/Makefile` と `tools/talk.mk`．`make -n` で組み立てだけを見る): 版が未定でも `make slide-handout` (と `talk-handout`)，
+- 講演の雛形 (`samples/talk/Makefile` と `_quarto/mk/talk.mk`．`make -n` で組み立てだけを見る): 版が未定でも `make slide-handout` (と `talk-handout`)，
   `make` は slide と companion，`slide` / `slide-notes`，REPORT が空なら slide だけ，別案 (ALTS)，LIBRARY が無ければ bib は止まり slide は通る，
   pending.bib を `--extra` で，`make snapshot` (oxq-snapshot.sh．同じ名前は止まる)，`make help`，publish.mk だけの Makefile でも TALK から slide-handout
 - 議論用 (非公開) の写し (`make publish-draft`．npx か qpdf が無ければ飛ばす): 名前・合言葉のファイル・写し・DRAFT_ID が無い / 形が違うと止まる，

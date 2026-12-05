@@ -10,7 +10,7 @@
 -- 既定は yaml の slide-notes-default，文書ごとに変えるときは slide-notes (org では
 --   #+QUARTO_OPTIONS: slide-notes:margin)．別の名前にしてあるのは，同じキーが yaml と org の両方から
 -- front matter に入ると重なってエラーになるため．
--- ノートの長い講演は，スライドの画像とノートを並べる tools/notes-handout.py を使う．
+-- ノートの長い講演は，スライドの画像とノートを並べる _quarto/bin/notes-handout.py を使う．
 
 local mode = "plain"
 local MODES = { box = true, margin = true, hide = true, plain = true }

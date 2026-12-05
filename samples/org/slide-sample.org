@@ -12,7 +12,7 @@
 #   色と大きさは yaml の pointer: (color，pointerSize)．丸い点に戻すなら #+QUARTO_DECK: dot
 #   自分の絵にするときは _quarto/local/deck-<名前>.scss を作って #+QUARTO_DECK: <名前> (_quarto/local/README.md)
 # 全体の文字を小さく (大きく) するときは #+QUARTO_DECK: size-90 (size-80 / size-90 / size-110．図の高さは変わらない)
-# PDF (make slide-pdf / tools/oxq-pdf.py) の作り方: 行頭の "# " を消して有効にする
+# PDF (make slide-pdf / _quarto/bin/oxq-pdf.py) の作り方: 行頭の "# " を消して有効にする
 #   notes-pdf: document (既定．Quarto の pdf．lualatex で文書として組む) / slides (スライドの画像とノートを並べる)
 #   slide-notes: 発表者ノート (#+begin_notes) を document の pdf / html でどう出すか
 #                box (既定．枠で囲む) / margin (余白) / hide (出さない) / plain (普通の段落)
@@ -295,7 +295,7 @@
     g(x)&=\exp\left( -\frac{x^{2}}{2} \right),\quad x\in\mathbb{R}
   \end{align}
 
-# 解答: 見出しに :answer: を付けると，その頁は教室用の版 (tools/oxq-chalk.py．make slide-chalk) にだけ出る．
+# 解答: 見出しに :answer: を付けると，その頁は教室用の版 (_quarto/bin/oxq-chalk.py．make slide-chalk) にだけ出る．
 #   配布用の html・PDF には出ない (組むときに落とす)．頁の一部なら #+begin_answer … #+end_answer．
 # 講義ごとの違い: 見出しに講義の名前のタグ (:mva: など) を付け，講義のフォルダの course.org に
 #   #+EXCLUDE_TAGS: utokyo noexport と書いて #+SETUPFILE: course.org で読む．頁の一部なら

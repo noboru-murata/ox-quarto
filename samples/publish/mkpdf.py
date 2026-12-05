@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mkpdf.py — 試験用の講演 (samples/publish) の html から，簡単な PDF を作る (標準ライブラリだけ)．
 
-本物の配布用 PDF (tools/oxq-pdf.py) は quarto と playwright が要るので，publish.mk の試験では
+本物の配布用 PDF (_quarto/bin/oxq-pdf.py) は quarto と playwright が要るので，publish.mk の試験では
 これで代わりをする．<section> ごとに 1 頁，見出しと本文の文字を並べるだけ．
 PDF の標準フォント (Helvetica) を使うので，ASCII 以外の文字 (日本語) は落とす．
 そのため作り物の html には英語の文も入れてある (発表者ノートの照合はこの英語の文で働く)．
