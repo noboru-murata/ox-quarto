@@ -26,7 +26,7 @@ samples/publish を作業用のフォルダに写して，その中で make を�
 公開側は本物の talks ではなく写し (`make sandbox`．本物の talks の `PUBLISHING.md`・`tools/`・`site.yml`・`Makefile` を写す)．
 本物の talks の場所は既定で ox-quarto と同じ階層 (`TALKS=…` で変える)．
 
-試す場面 (127 項目．npx と qpdf があれば +27，hugo があれば +14．全部で 168 項目):
+試す場面 (127 項目．npx と qpdf があれば +27，hugo があれば +20．全部で 174 項目):
 
 - 準備: 写しでない公開側 (本物の talks) には写さない，`make sandbox`
 - 初めての公開: 主題が無いと版は止まる，`publish-all`，ノートの除去，`<meta charset>` の追加，3 種類の頁，talks の `make check` (Finder の .DS_Store は読み飛ばし，ほかの隠しファイルは誤り)
@@ -43,6 +43,8 @@ samples/publish を作業用のフォルダに写して，その中で make を�
 - Hugo で組む (`hugo/`．hugo が PATH に無ければ飛ばす．`HUGO=…` で指定): 組める，4 つの頁，頁の中身が build-index.py と同じ，
   資料が同じ場所に同じ中身で出る，check.py が docs/ を通す，content.org (ox-hugo) の頁で題と本文を手で直せる．
   講義 (lectures．meta.yml の sessions): 科目の頁と回の頁 (下書きは出さない)，スライドの埋め込み，前後の回，手で書いた記事，一覧の「講義」の見出し
+  講義の make publish (公開側に hugo.toml): oxq-lecture-files.py で meta.yml から写すものを組み，static/<ID>/ と content/<ID>/ に写して hugo，org は頁からリンクしない，
+  figures_cleared が true でない・版 (publish-edition)・元の無い資料で止まる
 - 主題の部分が空 (`PUB_FILES` が空，原本の `items: []`): `publish-all` が通り，主題は meta.yml と頁だけ，版も出る，
   もう一度 `make publish` しても版は消えない，talks の check.py を通る，一覧に出る．
   items の path にデモの指定 (`?…`) を付けられ，頁のリンクに残る．その前のファイルが無い，URL を書いたときは止まる

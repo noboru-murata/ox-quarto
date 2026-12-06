@@ -56,6 +56,15 @@
 #   どれも最後に talks/index.html などを作り直す．talks の commit と push は手で．
 #   並列 (-j) では動かさない．
 #
+# 講義 (lectures．2026-12-07): PUB_ROOT に hugo.toml があれば Hugo のサイトとして扱う (PUB_SITE=hugo)．
+#   主題 (講義) を static/<PUB_ID>/ に写し，PUB_CONTENT (既定 ../publish/content) の記事 (md) を content/<PUB_ID>/ に写して，hugo で docs/ を組む．
+#   版は無い (make publish だけ)．検査は PUB_CHECK (公開側の tools/check.py，無ければ talks のもの) に公開側の check.yml を渡す．
+#   PUB_FILES は meta.yml から作れる (講義の course/Makefile で．export.mk の後):
+#     PUB_ID    := statistical-data-analysis1
+#     PUB_ROOT  := $(OXQ)/../lectures
+#     PUB_FILES := $(shell $(PYTHON) $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)
+#     include _quarto/mk/publish.mk
+#   HUGO hugo (Hugo の実行ファイル)．
 # 元のファイル (*_FILES の左側) は，講演の Makefile の規則があればそれで作り直される．
 # macOS 同梱の make (3.81) で動くように書いている．
 
@@ -82,7 +91,16 @@ PUB_RUN     = $(UV) run --quiet --script
 
 PUB_T_DIR   = $(PUB_STAGE)/topic/$(PUB_ID)
 PUB_T_NOTES = $(PUB_STAGE)/topic/$(PUB_ID).notes.txt
-PUB_T_DEST  = $(PUB_ROOT)/$(PUB_ID)
+# 公開側の形: hugo.toml があれば Hugo のサイト (lectures．static/<ID>/ に写して hugo で頁を組む)，無ければ talks (build-index.py)．2026-12-07
+PUB_SITE   ?= $(if $(wildcard $(PUB_ROOT)/hugo.toml),hugo,index)
+PUB_T_DEST  = $(PUB_ROOT)/$(if $(filter hugo,$(PUB_SITE)),static/)$(PUB_ID)
+# 検査: 公開側の tools/check.py (無ければ talks のもの．lectures は今は talks の check.py を使う)．公開側に check.yml があれば --config で渡す
+PUB_CHECK      ?= $(firstword $(wildcard $(PUB_ROOT)/tools/check.py) $(OXQ)/../talks/tools/check.py)
+PUB_CHECK_OPTS ?= $(if $(wildcard $(PUB_ROOT)/check.yml),--config $(PUB_ROOT)/check.yml)
+HUGO        ?= hugo
+# Hugo のサイトへ写す講義ごとの記事 (ox-hugo の md)．あれば content/<ID>/ に写す
+PUB_CONTENT ?= ../publish/content
+PUB_INDEX   = $(if $(filter hugo,$(PUB_SITE)),cd $(PUB_ROOT) && $(HUGO) --quiet,$(PUB_RUN) $(PUB_ROOT)/tools/build-index.py $(PUB_ROOT))
 # 左側が PUB_DIST の名前なら $(PUB_DIST_DIR)/ の配付版にする
 PUB_DIST     ?=
 PUB_DIST_DIR ?= _dist
@@ -105,7 +123,7 @@ PUB_RSYNC_KEEP_EDS = --exclude='/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
 # PUB_DIST があれば (talk.mk) 配付版の html から作る (教室版の解答を載せない)
 PUB_HANDOUT_HTML = $(if $(strip $(PUB_DIST)),$(PUB_DIST_DIR)/)
 # oxq-publish.py には配付版の置き場所を渡す (そこの html は 1 段上で組んだものなので，../demo/ などの参照は 1 段上から確かめる)
-PUB_DIST_OPT = $(if $(strip $(PUB_DIST)),--dist-dir $(PUB_DIST_DIR))
+PUB_DIST_OPT = --dist-dir $(PUB_DIST_DIR)
 %-handout.pdf: %.qmd $(PUB_HANDOUT_HTML)%.html $(PUB_TOOLS)oxq-pdf.py $(PUB_TOOLS)notes-handout.py
 	$(PYTHON) $(PUB_TOOLS)oxq-pdf.py $*.qmd --html $(PUB_HANDOUT_HTML)$*.html --no-notes $(PUB_HANDOUT_OPTS) -o $@
 
@@ -137,6 +155,7 @@ publish-guard:
 	@test -f "$(PUB_META)" || { echo "publish.mk: $(PUB_META) が無い (書き方は $(PUB_ROOT)/PUBLISHING.md)" >&2; exit 1; }
 
 publish-edition-guard: publish-guard
+	@test "$(PUB_SITE)" != hugo || { echo "publish.mk: $(PUB_ROOT) は Hugo のサイト (講義．いつも最新で版は無い)．make publish だけを使う" >&2; exit 1; }
 	@echo "$(PUB_EDITION)" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z])?$$' || { echo "publish.mk: PUB_EDITION ('$(PUB_EDITION)') は YYYY-MM-DD か YYYY-MM-DD-b" >&2; exit 1; }
 	@test -n "$(strip $(PUB_EDITION_FILES))" || { echo "publish.mk: PUB_EDITION_FILES が空" >&2; exit 1; }
 	@test -f "$(PUB_T_DEST)/meta.yml" || { echo "publish.mk: $(PUB_T_DEST)/ に主題がまだ無い．先に make publish (または make publish-all)" >&2; exit 1; }
@@ -148,8 +167,8 @@ publish-stage: publish-guard $(PUB_T_SRCS)
 	  --out $(PUB_T_DIR) --notes-out $(PUB_T_NOTES) $(PUB_DIST_OPT) $(PUB_T_PAIRS)
 
 publish-check: publish-stage
-	@echo "== 検査 ($(PUB_ROOT)/tools/check.py)"
-	@$(PUB_RUN) $(PUB_ROOT)/tools/check.py $(PUB_T_DIR) \
+	@echo "== 検査 ($(PUB_CHECK))"
+	@$(PUB_RUN) $(PUB_CHECK) $(PUB_CHECK_OPTS) $(PUB_T_DIR) \
 	  --forbid-assets $(PUB_FORBID) --notes-snippets $(PUB_T_NOTES)
 
 publish-diff: publish-check
@@ -159,7 +178,11 @@ publish-diff: publish-check
 publish: publish-check
 	@mkdir -p $(PUB_T_DEST)
 	$(PUB_RSYNC) $(PUB_RSYNC_KEEP_EDS) $(PUB_T_DIR)/ $(PUB_T_DEST)/
-	@$(PUB_RUN) $(PUB_ROOT)/tools/build-index.py $(PUB_ROOT)
+	@if [ "$(PUB_SITE)" = hugo ] && [ -d "$(PUB_CONTENT)" ]; then \
+	  mkdir -p "$(PUB_ROOT)/content/$(PUB_ID)" && \
+	  rsync -rt --delete --include='*/' --include='*.md' --exclude='*' "$(PUB_CONTENT)/" "$(PUB_ROOT)/content/$(PUB_ID)/" && \
+	  echo "== 記事 $(PUB_CONTENT)/ → $(PUB_ROOT)/content/$(PUB_ID)/"; fi
+	@$(PUB_INDEX)
 	@echo "== 主題を写した．$(PUB_ROOT) で git diff を見て commit / push"
 
 ## 講演の版 ----------------------------------------------------------------
@@ -170,8 +193,8 @@ publish-edition-stage: publish-edition-guard $(PUB_E_SRCS)
 	  --notes-out $(PUB_E_NOTES) $(PUB_DIST_OPT) $(PUB_E_PAIRS)
 
 publish-edition-check: publish-edition-stage
-	@echo "== 検査 ($(PUB_ROOT)/tools/check.py)"
-	@$(PUB_RUN) $(PUB_ROOT)/tools/check.py $(PUB_E_DIR) \
+	@echo "== 検査 ($(PUB_CHECK))"
+	@$(PUB_RUN) $(PUB_CHECK) $(PUB_CHECK_OPTS) $(PUB_E_DIR) \
 	  --forbid-assets $(PUB_FORBID) --notes-snippets $(PUB_E_NOTES)
 
 publish-edition-diff: publish-edition-check
@@ -182,7 +205,7 @@ publish-edition-diff: publish-edition-check
 publish-edition: publish-edition-check
 	@mkdir -p $(PUB_E_DEST)
 	$(PUB_RSYNC) $(PUB_E_DIR)/ $(PUB_E_DEST)/
-	@$(PUB_RUN) $(PUB_ROOT)/tools/build-index.py $(PUB_ROOT)
+	@$(PUB_INDEX)
 	@echo "== 版を写した．$(PUB_ROOT) で git diff を見て commit / push．講演が終わったら git tag $(PUB_ID)/$(PUB_EDITION)"
 
 publish-all: publish publish-edition

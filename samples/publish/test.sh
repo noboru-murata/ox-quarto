@@ -182,6 +182,49 @@ PY2
   is "  回の頁にスライドの埋め込み (../slides/…) と資料と次の回" sh -c "grep -q '<iframe src=\"../slides/lecture01.html\"' '$D/lecture01/index.html' && grep -q 'href=\"../pdfs/lecture01.pdf\"' '$D/lecture01/index.html' && grep -q 'href=\"../lecture02/\">第2講' '$D/lecture01/index.html'"
   is "  科目の頁に回 (第1講) と記事，一覧に「講義」の見出し，講演の一覧はそのまま" sh -c "grep -q '第1講' '$D/index.html' && grep -q 'href=\"install/\">導入の記事' '$D/index.html' && grep -q '<h2 class=\"sec\">講義</h2>' '$SITE/docs/index.html' && grep -q 'publish-sample/' '$SITE/docs/index.html'"
   is "  手で書いた記事の頁" grep -q '手で書いた記事' "$D/install/index.html"
+  # 講義の make publish (公開側が Hugo のサイト: static/<ID>/ と content/<ID>/ に写して hugo．2026-12-07)
+  LSITE="$WORK/lsite"; C="$WORK/lcourse"; rm -rf "$LSITE" "$C"
+  mkdir -p "$LSITE/content" "$LSITE/static" "$C/course/_dist" "$C/code" "$C/publish/files/zips" "$C/publish/content"
+  cp "$WORK/sample/hugo/content/_content.gotmpl" "$LSITE/content/"
+  printf 'baseURL = "https://example.org/lectures/"\ntitle = "講義資料"\ntheme = "oxq-pages"\nthemesDir = "%s"\npublishDir = "docs"\ndisablePathToLower = true\ndisableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]\n' "$OXQ/hugo/themes" > "$LSITE/hugo.toml"
+  printf '# 試験用の lectures\n' > "$LSITE/PUBLISHING.md"
+  printf 'allow_ext: [".R", ".qmd", ".org", ".zip", ".csv"]\n' > "$LSITE/check.yml"
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>一回目</title></head><body><section><h1>一回目</h1></section></body></html>\n' > "$C/course/_dist/lecture01.html"
+  (cd "$T" && python3 ../mkpdf.py slide.html -o "$C/course/lecture01.pdf") >/dev/null 2>&1
+  printf 'x <- 1\n' > "$C/course/lecture01.R"; printf '* 原本\n' > "$C/course/lecture01.org"; printf 'x <- 2\n' > "$C/course/preamble.R"
+  printf -- '---\ntitle: "x"\n---\n' > "$C/code/practice01.qmd"; printf 'PK' > "$C/publish/files/zips/data.zip"
+  printf -- '+++\ntitle = "講義の進め方"\n+++\n\n講義の側で書いた記事．\n' > "$C/publish/content/howto.md"
+  cat > "$C/publish/meta.yml" <<'YML'
+title: 作り物の講義 (公開)
+kind: course
+color: "#4d4398"
+license: CC-BY-NC-4.0
+publish: {notes: false, figures_cleared: true}
+session_label: "第%d講"
+items:
+  - {kind: data, path: zips/data.zip, label: データ}
+sessions:
+  - n: 1
+    title: 一回目
+    items:
+      - {kind: slides, path: slides/lecture01.html, label: スライド}
+      - {kind: handout, path: pdfs/lecture01.pdf, label: ハンドアウト}
+      - {kind: code, path: code/lecture01.R, label: R}
+      - {kind: practice, path: code/practice01.qmd, label: 実習}
+  - {n: 2, title: 二回目 (下書き), status: draft, items: [{kind: slides, path: slides/lecture02.html}]}
+YML
+  printf 'PUB_ID := lect-pub\nPUB_FILES := $(shell python3 $(OXQ)/_quarto/bin/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)\ninclude $(OXQ)/_quarto/mk/publish.mk\n' > "$C/course/Makefile"
+  lm() { ( cd "$C/course" && make --no-print-directory OXQ="$OXQ" PUB_ROOT="$LSITE" HUGO="$HUGO" "$@" ) >"$LOG/$n.log" 2>&1; }
+  n=$((n + 1)); if lm publish; then good "講義の make publish (Hugo のサイトへ)"; else bad "講義の make publish (Hugo のサイトへ)"; tail -5 "$LOG/$n.log" | sed 's/^/       | /'; fi
+  LP="$LSITE/static/lect-pub"
+  is "  static/<ID>/ に資料 (配付版のスライド，PDF，R，qmd，zip)，org と preamble.R は org/ に (頁からはリンクしない)" sh -c "test -f '$LP/slides/lecture01.html' -a -f '$LP/pdfs/lecture01.pdf' -a -f '$LP/code/lecture01.R' -a -f '$LP/code/practice01.qmd' -a -f '$LP/zips/data.zip' -a -f '$LP/org/lecture01.org' -a -f '$LP/org/preamble.R' -a -f '$LP/meta.yml' && ! grep -q 'org/lecture01.org' '$LSITE/docs/lect-pub/lecture01/index.html'"
+  is "  記事は content/<ID>/ に写り，hugo が頁を組む (講義・回・記事)" sh -c "test -f '$LSITE/content/lect-pub/howto.md' -a -f '$LSITE/docs/lect-pub/index.html' -a -f '$LSITE/docs/lect-pub/lecture01/index.html' -a -f '$LSITE/docs/lect-pub/howto/index.html' && ! test -e '$LSITE/docs/lect-pub/lecture02'"
+  sed -i.bak 's/figures_cleared: true/figures_cleared: false/' "$C/publish/meta.yml"
+  n=$((n + 1)); if lm publish-check; then bad "講義も figures_cleared が true でないと止まる (通った)"; elif grep -q figures_cleared "$LOG/$n.log"; then good "講義も figures_cleared が true でないと止まる"; else bad "講義も figures_cleared が true でないと止まる"; fi
+  mv "$C/publish/meta.yml.bak" "$C/publish/meta.yml"
+  n=$((n + 1)); if lm publish-edition PUB_EDITION=2030-01-01 PUB_EDITION_FILES=x=y; then bad "講義の公開側には版が無い (通った)"; elif grep -q "版は無い" "$LOG/$n.log"; then good "講義の公開側には版が無い (make publish-edition は止まる)"; else bad "講義の公開側には版が無い"; fi
+  rm "$C/code/practice01.qmd"
+  n=$((n + 1)); if lm publish-check; then bad "meta.yml の資料の元が無いと止まる (通った)"; elif grep -q "の元が見つからない" "$LOG/$n.log"; then good "meta.yml の資料の元が無いと止まる"; else bad "meta.yml の資料の元が無いと止まる"; fi
 fi
 
 say "-- 版の頁の QR コード (make publish-qr)"
