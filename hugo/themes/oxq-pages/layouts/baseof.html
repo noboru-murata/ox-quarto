@@ -11,9 +11,9 @@
 </head>
 {{ if $lec -}}
 {{- /* 講義の頁 (講義の頁・回の頁・記事): 上に講義の題，左に回の並び，右に中身 (今の講義のサイトのテーマ docter の形．2026-12-06)．
-     講義ごとの色は meta.yml の color (帯・選んだ回・リンク) */ -}}
+     講義ごとの色は meta.yml の color (帯・選んだ回の印・一覧の印)．明るい色では文字 (リンク・札) 用に color_text を書く (無ければ color を暗くした色) */ -}}
 {{ $t := $w.topic }}{{ $m := $t.meta }}{{ $c := cond (eq .Kind "section") "" "../" -}}
-<body class="lec" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}">
+<body class="lec" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
 <header class="lec-head"><div class="wrap">
 <a class="lec-site" href="{{ $c }}../">{{ site.Title }}</a>
 <p class="lec-title"><a href="{{ $c }}">{{ partial "ptitle" (dict "path" $t.id "default" $m.title) }}</a></p>
@@ -28,6 +28,10 @@
 {{ $cur := . }}{{ range partial "lec-articles" $t -}}
 <li class="art{{ if eq .RelPermalink $cur.RelPermalink }} on{{ end }}"><a href="{{ $c }}{{ .File.ContentBaseName }}/">{{ .Title }}</a></li>
 {{ end -}}
+{{- /* どの講義にも出す共通の記事 (hugo.toml の params.guide．例 "guide" なら content/guide/*.md)．頁は …/lectures/guide/<名前>/ */ -}}
+{{ with site.Params.guide }}{{ with site.GetPage . }}{{ range sort .RegularPages "Weight" -}}
+<li class="art guide"><a href="{{ $c }}../{{ $.Site.Params.guide }}/{{ .File.ContentBaseName }}/">{{ .Title }}</a></li>
+{{ end }}{{ end }}{{ end -}}
 </ul></nav></aside>
 <main class="lec-main">
 {{ block "main" . }}{{ end }}

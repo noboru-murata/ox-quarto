@@ -2,7 +2,12 @@
 {{ define "title" }}{{ .Title }} — {{ site.Title }}{{ end }}
 {{ define "main" -}}
 {{ $w := partial "where" . }}{{ $t := $w.topic }}{{ $m := $t.meta -}}
-{{ if isset $m "sessions" -}}
+{{ if not $t -}}
+{{- /* 主題でない section (共通の記事 content/guide/ など): 頁の並びだけ */ -}}
+<nav class="crumb"><a href="../">{{ site.Title }}</a></nav>
+<header><h1>{{ .Title }}</h1></header>
+<ul class="arts">{{ range sort .RegularPages "Weight" }}<li><a href="{{ .File.ContentBaseName }}/">{{ .Title }}</a></li>{{ end }}</ul>
+{{- else if isset $m "sessions" -}}
 {{ partial "lecture-section" (dict "page" . "topic" $t) }}
 {{- else -}}
 <nav class="crumb"><a href="../">{{ site.Title }}</a></nav>

@@ -1,4 +1,5 @@
-{{- /* 手で書いた記事の頁 (講義の下の content/<主題>/<名前>.md．page.html から)．引数: dict "page" 頁 "topic" 主題 */ -}}
+{{- /* 手で書いた記事の頁 (講義の下の content/<主題>/<名前>.md と，共通の記事 content/<guide>/<名前>.md．page.html から)．引数: dict "page" 頁 "topic" 主題 (共通の記事では無い) */ -}}
 {{- $p := .page -}}
+{{- if not .topic }}<nav class="crumb"><a href="../../">{{ site.Title }}</a></nav>{{ end -}}
 <h1 class="lec-h">{{ $p.Title }}</h1>{{ with $p.Params.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
 <div class="article">{{ $p.Content }}</div>

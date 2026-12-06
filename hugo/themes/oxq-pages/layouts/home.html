@@ -11,7 +11,7 @@
 <h2 class="sec">{{ $g.label }}</h2>
 {{ range . -}}
 {{ $m := .meta }}{{ $tid := .id -}}
-<article id="{{ $tid }}" class="course" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}">
+<article id="{{ $tid }}" class="course" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
 <h2><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h2>
 {{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
 <p class="ev">{{ with $m.term }}{{ . }}　{{ end }}全 {{ len .sessions }} 回{{ with $m.updated }}　更新 {{ partial "date" . }}{{ end }}</p>

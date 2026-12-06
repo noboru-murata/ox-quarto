@@ -36,7 +36,7 @@ nav.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 0;pa
 ul.arts{margin:.5rem 0 0;padding-left:1.2rem}
 .article{margin:1rem 0 0}
 .article pre{overflow-x:auto;background:var(--chip);padding:.8rem;border-radius:6px}
-body.lec{--accent:color-mix(in srgb,var(--c) 78%,#000);--chip:color-mix(in srgb,var(--c) 10%,var(--bg));--tint:color-mix(in srgb,var(--c) 14%,var(--bg))}
+body.lec{--accent:var(--ct,color-mix(in srgb,var(--c) 78%,#000));--chip:color-mix(in srgb,var(--c) 10%,var(--bg));--tint:color-mix(in srgb,var(--c) 14%,var(--bg))}
 @media (prefers-color-scheme:dark){body.lec{--accent:color-mix(in srgb,var(--c) 70%,#fff);--chip:color-mix(in srgb,var(--c) 18%,var(--bg));--tint:color-mix(in srgb,var(--c) 22%,var(--bg))}}
 .lec .wrap{max-width:76rem;margin:0 auto;padding:0 1.5rem}
 .lec-head{border-bottom:4px solid var(--c);padding:1.1rem 0 .9rem}
@@ -59,5 +59,5 @@ h1.lec-h{font-size:1.45rem;margin:0 0 .3rem;line-height:1.35}
 .lec-foot{border-top:1px solid var(--line);margin-top:1rem;padding:1rem 1.5rem 2rem!important;font-size:.82rem;color:var(--muted)}
 @media (max-width:52rem){.lec-body{grid-template-columns:1fr;gap:1rem}.lec-nav ul{position:static;display:flex;flex-wrap:wrap;gap:.3rem}.lec-nav li{border:0}.lec-nav li a{border:1px solid var(--line);border-radius:6px;padding:.3rem .55rem}.lec-nav .t{display:none}}
 article.course{border-left:5px solid var(--c);padding-left:1rem;margin-top:.6rem}
-article.course .links a{color:color-mix(in srgb,var(--c) 78%,#000);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+article.course .links a{color:var(--ct,color-mix(in srgb,var(--c) 78%,#000));background:color-mix(in srgb,var(--c) 10%,var(--bg))}
 @media (prefers-color-scheme:dark){article.course .links a{color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 18%,var(--bg))}}
