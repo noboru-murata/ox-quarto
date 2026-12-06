@@ -1,4 +1,6 @@
 <!doctype html>
+{{- $w := partial "where" . -}}
+{{- $lec := and (ne .Kind "home") $w.topic (isset $w.topic.meta "sessions") -}}
 <html lang="{{ block "lang" . }}{{ site.Language.Locale | default "ja" }}{{ end }}">
 <head>
 <meta charset="utf-8">
@@ -7,10 +9,38 @@
 <title>{{ block "title" . }}{{ site.Title }}{{ end }}</title>
 <style>{{ (resources.Get "css/main.css").Content | safeCSS }}</style>
 </head>
+{{ if $lec -}}
+{{- /* 講義の頁 (講義の頁・回の頁・記事): 上に講義の題，左に回の並び，右に中身 (今の講義のサイトのテーマ docter の形．2026-12-06)．
+     講義ごとの色は meta.yml の color (帯・選んだ回・リンク) */ -}}
+{{ $t := $w.topic }}{{ $m := $t.meta }}{{ $c := cond (eq .Kind "section") "" "../" -}}
+<body class="lec" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}">
+<header class="lec-head"><div class="wrap">
+<a class="lec-site" href="{{ $c }}../">{{ site.Title }}</a>
+<p class="lec-title"><a href="{{ $c }}">{{ partial "ptitle" (dict "path" $t.id "default" $m.title) }}</a></p>
+{{ with $m.subtitle }}<p class="lec-sub">{{ . }}</p>{{ end }}
+</div></header>
+<div class="wrap lec-body">
+<aside class="lec-nav"><nav aria-label="回"><ul>
+<li{{ if eq .Kind "section" }} class="on"{{ end }}><a href="{{ $c }}">概要</a></li>
+{{ range $t.sessions -}}
+<li{{ if and $w.session (eq $w.session.name .name) }} class="on"{{ end }}><a href="{{ $c }}{{ .name }}/"><span class="no">{{ partial "slabel" (dict "meta" $m "n" .n) }}</span><span class="t">{{ partial "ptitle" (dict "path" (printf "%s/%s" $t.id .name) "default" (.meta.title | default "")) }}</span></a></li>
+{{ end -}}
+{{ $cur := . }}{{ range partial "lec-articles" $t -}}
+<li class="art{{ if eq .RelPermalink $cur.RelPermalink }} on{{ end }}"><a href="{{ $c }}{{ .File.ContentBaseName }}/">{{ .Title }}</a></li>
+{{ end -}}
+</ul></nav></aside>
+<main class="lec-main">
+{{ block "main" . }}{{ end }}
+</main>
+</div>
+<footer class="wrap lec-foot">{{ site.Params.footer | safeHTML }}<br>この頁は Hugo (テーマ oxq-pages) が meta.yml から作る．</footer>
+</body>
+{{- else -}}
 <body>
 <main>
 {{ block "main" . }}{{ end }}
 <footer>{{ site.Params.footer | safeHTML }}<br>この頁は Hugo (テーマ oxq-pages) が meta.yml から作る．</footer>
 </main>
 </body>
+{{- end }}
 </html>

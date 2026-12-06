@@ -1,9 +1,6 @@
-{{- /* 講義の科目の頁 (section.html から)．引数: dict "page" 頁 "topic" 主題 */ -}}
+{{- /* 講義の頁 (section.html から．上と左は baseof)．引数: dict "page" 頁 "topic" 主題 */ -}}
 {{- $p := .page }}{{ $t := .topic }}{{ $m := $t.meta -}}
-<nav class="crumb"><a href="../">{{ site.Title }}</a></nav>
-<header><h1>{{ $p.Title }}</h1>
-{{ with $p.Params.subtitle | default $m.subtitle }}<p>{{ . }}</p>{{ end }}
-</header>
+<h1 class="lec-h">概要</h1>
 {{ with $p.Content }}<div class="abs">{{ . }}</div>{{ else }}{{ with $m.abstract }}<p class="abs">{{ trim . " \n" }}</p>{{ end }}{{ end }}
 {{ with $m.items -}}
 <h2 class="sec">資料</h2>
@@ -19,10 +16,8 @@
 {{ else -}}
 <p>まだ回はない．</p>
 {{ end -}}
-{{ $names := slice }}{{ range $t.sessions }}{{ $names = $names | append .name }}{{ end -}}
-{{ $arts := slice }}{{ range $p.RegularPages }}{{ if not (in $names .File.ContentBaseName) }}{{ if not .Params.session }}{{ $arts = $arts | append . }}{{ end }}{{ end }}{{ end -}}
-{{ with $arts -}}
+{{ with partial "lec-articles" $t -}}
 <h2 class="sec">記事</h2>
-<ul class="arts">{{ range sort . "Weight" }}<li><a href="{{ .File.ContentBaseName }}/">{{ .Title }}</a>{{ with .Description }}　<span class="small">{{ . }}</span>{{ end }}</li>{{ end }}</ul>
+<ul class="arts">{{ range . }}<li><a href="{{ .File.ContentBaseName }}/">{{ .Title }}</a>{{ with .Description }}　<span class="small">{{ . }}</span>{{ end }}</li>{{ end }}</ul>
 {{ end -}}
-<p class="small">更新 {{ partial "date" $m.updated }}　{{ partial "license" $m }}</p>
+<p class="small">{{ with $m.term }}{{ . }}　{{ end }}更新 {{ partial "date" $m.updated }}　{{ partial "license" $m }}</p>

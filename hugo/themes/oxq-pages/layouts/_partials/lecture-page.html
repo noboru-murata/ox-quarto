@@ -1,17 +1,14 @@
-{{- /* 講義の回の頁 (page.html から)．引数: dict "page" 頁 "topic" 主題 "session" 回 */ -}}
+{{- /* 講義の回の頁 (page.html から．上と左は baseof)．引数: dict "page" 頁 "topic" 主題 "session" 回 */ -}}
 {{- $p := .page }}{{ $t := .topic }}{{ $m := $t.meta }}{{ $s := .session }}{{ $sm := $s.meta -}}
-<nav class="crumb"><a href="../../">{{ site.Title }}</a> › <a href="../">{{ partial "ptitle" (dict "path" $t.id "default" $m.title) }}</a></nav>
-<header><p class="no">{{ partial "slabel" (dict "meta" $m "n" $s.n) }}</p><h1>{{ $p.Title }}</h1>
-{{ with $p.Params.subtitle | default $sm.subtitle }}<p>{{ . }}</p>{{ end }}
-</header>
+<p class="no">{{ partial "slabel" (dict "meta" $m "n" $s.n) }}</p>
+<h1 class="lec-h">{{ $p.Title }}</h1>
+{{ with $p.Params.subtitle | default $sm.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
 {{ partial "deck" (dict "items" $sm.items "prefix" "../") }}
 {{ with $p.Content }}<div class="abs">{{ . }}</div>{{ end }}
 <h2 class="sec">資料</h2>
 {{ partial "chips" (dict "items" $sm.items "prefix" "../") }}
 {{ $i := 0 }}{{ range $k, $x := $t.sessions }}{{ if eq $x.name $s.name }}{{ $i = $k }}{{ end }}{{ end -}}
 <nav class="pager">
-{{- if gt $i 0 }}{{ with index $t.sessions (sub $i 1) }}<a class="prev" href="../{{ .name }}/">← {{ partial "slabel" (dict "meta" $m "n" .n) }}</a>{{ end }}{{ end -}}
-<a class="up" href="../">{{ partial "ptitle" (dict "path" $t.id "default" $m.title) }}</a>
+{{- if gt $i 0 }}{{ with index $t.sessions (sub $i 1) }}<a class="prev" href="../{{ .name }}/">← {{ partial "slabel" (dict "meta" $m "n" .n) }}</a>{{ end }}{{ else }}<span></span>{{ end -}}
 {{- if lt (add $i 1) (len $t.sessions) }}{{ with index $t.sessions (add $i 1) }}<a class="next" href="../{{ .name }}/">{{ partial "slabel" (dict "meta" $m "n" .n) }} →</a>{{ end }}{{ end -}}
 </nav>
-<p class="small">{{ partial "license" $m }}</p>

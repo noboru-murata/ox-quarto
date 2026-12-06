@@ -1,0 +1,9 @@
+{{- /* 講義の手で書いた記事 (content/<主題>/<名前>.md のうち回でないもの)．引数: 主題 (topics の要素)．返す: 頁の並び (weight の順) */ -}}
+{{- $names := slice }}{{ range .sessions }}{{ $names = $names | append .name }}{{ end -}}
+{{- $arts := slice -}}
+{{- with site.GetPage .id -}}
+  {{- range .RegularPages -}}
+    {{- if and (not .Params.session) (not (in $names .File.ContentBaseName)) }}{{ $arts = $arts | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (sort $arts "Weight") -}}
