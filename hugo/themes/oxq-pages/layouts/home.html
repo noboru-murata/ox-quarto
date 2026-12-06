@@ -3,7 +3,23 @@
 <header><h1>{{ site.Title }}</h1>
 {{ with .Content }}{{ . }}{{ else }}{{ with site.Params.description }}<p>{{ . }}</p>{{ end }}{{ end }}
 </header>
-{{ $topics := partial "topics" . -}}
+{{ $all := partial "topics" . -}}
+{{ $topics := where $all "kind" "talk" -}}
+{{- /* 講義 (lectures): 科目の種類 (kind: course / book) ごとに見出しを分けて並べる (2026-12-06) */ -}}
+{{ range $g := hugo.Data.oxq.groups -}}
+{{ with where $all "kind" $g.kind -}}
+<h2 class="sec">{{ $g.label }}</h2>
+{{ range . -}}
+{{ $m := .meta }}{{ $tid := .id -}}
+<article id="{{ $tid }}">
+<h2><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h2>
+{{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
+<p class="ev">{{ with $m.term }}{{ . }}　{{ end }}全 {{ len .sessions }} 回{{ with $m.updated }}　更新 {{ partial "date" . }}{{ end }}</p>
+{{ partial "chips" (dict "items" (slice (dict "path" "" "label" "回の一覧")) "prefix" (printf "%s/" $tid)) }}
+</article>
+{{ end -}}
+{{ end -}}
+{{ end -}}
 {{ range $topics -}}
 {{ $m := .meta }}{{ $tid := .id -}}
 <article id="{{ $tid }}">
@@ -19,6 +35,6 @@
 {{ partial "chips" (dict "items" $links "prefix" (printf "%s/" $tid)) }}
 </article>
 {{ else -}}
-<article><p>まだ講演はない．</p></article>
+{{ if not $all }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
 {{ end -}}
 {{ end }}

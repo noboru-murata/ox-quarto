@@ -1,0 +1,8 @@
+{{- /* 回の頁のスライドの埋め込み: items の最初の slides (html) を iframe で．引数: dict "items" … "prefix" … */ -}}
+{{- $prefix := .prefix | default "" -}}
+{{- $d := "" -}}
+{{- range .items }}{{ if and (not $d) (eq .kind "slides") (strings.HasSuffix (index (split .path "?") 0) ".html") }}{{ $d = . }}{{ end }}{{ end -}}
+{{- with $d -}}
+<div class="deck"><iframe src="{{ printf "%s%s" $prefix .path }}" title="{{ .label | default "スライド" }}" loading="lazy" allowfullscreen></iframe></div>
+<p class="small"><a href="{{ printf "%s%s" $prefix .path }}">スライドを全画面で開く</a>　(f キーで全画面，s キーで発表者の画面)</p>
+{{- end -}}

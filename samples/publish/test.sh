@@ -130,7 +130,10 @@ if [ -z "$HUGO" ]; then
 else
   SITE="$WORK/site"; rm -rf "$SITE"; cp -R "$WORK/sample/hugo" "$SITE"
   rsync -a --exclude 'index.html' "$TOPIC" "$SITE/static/"
-  n=$((n + 1)); if "$HUGO" -s "$SITE" --quiet >"$LOG/$n.log" 2>&1; then good "hugo で組める"; else bad "hugo で組める"; fi
+  # テーマは ox-quarto/hugo/themes．写した hugo/ からの相対 (hugo.toml の themesDir) では届かないので書き換える (--themesDir より設定が勝つ)
+  sed -i.bak "s|^themesDir = .*|themesDir = \"$OXQ/hugo/themes\"|" "$SITE/hugo.toml" && rm -f "$SITE/hugo.toml.bak"
+  HUGOT=""
+  n=$((n + 1)); if "$HUGO" -s "$SITE" $HUGOT --quiet >"$LOG/$n.log" 2>&1; then good "hugo で組める"; else bad "hugo で組める"; fi
   is "一覧・主題・2 つの版の頁" test -f "$SITE/docs/index.html" -a -f "$SITE/docs/publish-sample/index.html" -a -f "$SITE/docs/publish-sample/2030-01-15/index.html" -a -f "$SITE/docs/publish-sample/2030-03-02/index.html"
   n=$((n + 1))
   if python3 - "$PUB" "$SITE/docs" >"$LOG/$n.log" 2>&1 <<'PY2'
@@ -165,9 +168,20 @@ PY2
   mkdir -p "$SITE/content/publish-sample"
   printf -- '+++\ntitle = "手で直した題"\n+++\n\n手で書いた紹介文．\n' > "$SITE/content/publish-sample/_index.md"
   printf -- '+++\ntitle = "版の題 (手)"\n+++\n\n当日の補足．\n' > "$SITE/content/publish-sample/2030-01-15.md"
-  n=$((n + 1)); if "$HUGO" -s "$SITE" --quiet >"$LOG/$n.log" 2>&1; then good "content.org (ox-hugo) の頁を置いても組める"; else bad "content.org の頁を置いても組める"; fi
+  n=$((n + 1)); if "$HUGO" -s "$SITE" $HUGOT --quiet >"$LOG/$n.log" 2>&1; then good "content.org (ox-hugo) の頁を置いても組める"; else bad "content.org の頁を置いても組める"; fi
   is "  主題の題と本文は手書き，一覧と版の頁の案内にも手書きの題" sh -c "grep -q '<h1>手で直した題</h1>' '$SITE/docs/publish-sample/index.html' && grep -q '手で書いた紹介文' '$SITE/docs/publish-sample/index.html' && grep -q '手で直した題' '$SITE/docs/index.html' && grep -q '手で直した題' '$SITE/docs/publish-sample/2030-01-15/index.html'"
   is "  版の題と本文も手書き，会場と資料は meta.yml のまま" sh -c "grep -q '<h1>版の題 (手)</h1>' '$SITE/docs/publish-sample/2030-01-15/index.html' && grep -q '当日の補足' '$SITE/docs/publish-sample/2030-01-15/index.html' && grep -q 'talk/publish-sample.html' '$SITE/docs/publish-sample/2030-01-15/index.html'"
+  # 講義 (lectures．meta.yml の sessions．2026-12-06): 科目の頁，回の頁 (draft は出さない)，スライドの埋め込み，前後の回，手で書いた記事，一覧の見出し
+  LS="$SITE/static/lect-sample"; mkdir -p "$LS/slides" "$LS/pdfs" "$SITE/content/lect-sample"
+  cp "$T/slide.html" "$LS/slides/lecture01.html"; cp "$T/slide.html" "$LS/slides/lecture02.html"; printf '%%PDF-1.4\n' > "$LS/pdfs/lecture01.pdf"
+  printf 'title: 作り物の講義\nkind: course\nsession_label: "第%%d講"\nlicense: CC-BY-NC-4.0\npublish: {notes: false, figures_cleared: true}\nitems: []\nupdated: 2030-04-01\nid: lect-sample\nsessions:\n  - {n: 1, title: 一回目, items: [{kind: slides, path: slides/lecture01.html, label: スライド}, {kind: handout, path: pdfs/lecture01.pdf, label: ハンドアウト}]}\n  - {n: 2, title: 二回目, items: [{kind: slides, path: slides/lecture02.html, label: スライド}]}\n  - {n: 3, title: 三回目 (下書き), status: draft, items: []}\n' > "$LS/meta.yml"
+  printf -- '+++\ntitle = "導入の記事"\n+++\n\n手で書いた記事．\n' > "$SITE/content/lect-sample/install.md"
+  n=$((n + 1)); if "$HUGO" -s "$SITE" $HUGOT --quiet >"$LOG/$n.log" 2>&1; then good "講義 (sessions) の科目を置いても組める"; else bad "講義 (sessions) の科目を置いても組める"; fi
+  D="$SITE/docs/lect-sample"
+  is "  科目の頁と回の頁 (lectureNN/)，下書きの回は出ない" sh -c "test -f '$D/index.html' -a -f '$D/lecture01/index.html' -a -f '$D/lecture02/index.html' && ! test -e '$D/lecture03'"
+  is "  回の頁にスライドの埋め込み (../slides/…) と資料と次の回" sh -c "grep -q '<iframe src=\"../slides/lecture01.html\"' '$D/lecture01/index.html' && grep -q 'href=\"../pdfs/lecture01.pdf\"' '$D/lecture01/index.html' && grep -q 'href=\"../lecture02/\">第2講' '$D/lecture01/index.html'"
+  is "  科目の頁に回 (第1講) と記事，一覧に「講義」の見出し，講演の一覧はそのまま" sh -c "grep -q '第1講' '$D/index.html' && grep -q 'href=\"install/\">導入の記事' '$D/index.html' && grep -q '<h2 class=\"sec\">講義</h2>' '$SITE/docs/index.html' && grep -q 'publish-sample/' '$SITE/docs/index.html'"
+  is "  手で書いた記事の頁" grep -q '手で書いた記事' "$D/install/index.html"
 fi
 
 say "-- 版の頁の QR コード (make publish-qr)"

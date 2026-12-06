@@ -1,0 +1,2 @@
+{{- /* 回の呼び名 (例 第3講)．科目の meta.yml の session_label (printf の形．既定 "第%d回")．引数: dict "meta" 科目の meta "n" 回 */ -}}
+{{- return (printf (.meta.session_label | default "第%d回") (int .n)) -}}

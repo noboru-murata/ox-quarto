@@ -1,8 +1,9 @@
-# talks の Hugo の設定．頁は themes/oxq-pages が static/<主題>/meta.yml と static/<主題>/<版>/meta.yml から作る
+# talks の Hugo の設定．頁は ox-quarto/hugo/themes/oxq-pages が static/<主題>/meta.yml と static/<主題>/<版>/meta.yml から作る
 baseURL = "https://example.org/talks/"
 locale = "ja"
 title = "講演資料"   # talks の site.yml と同じ (試験で build-index.py の頁と比べるため)
 theme = "oxq-pages"
+themesDir = "../../../hugo/themes"   # ox-quarto/hugo/themes (talks と lectures で共通．2026-12-06)
 publishDir = "docs"
 disablePathToLower = true
 disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]

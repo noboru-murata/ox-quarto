@@ -2,6 +2,9 @@
 {{ define "title" }}{{ .Title }} — {{ site.Title }}{{ end }}
 {{ define "main" -}}
 {{ $w := partial "where" . }}{{ $t := $w.topic }}{{ $m := $t.meta -}}
+{{ if isset $m "sessions" -}}
+{{ partial "lecture-section" (dict "page" . "topic" $t) }}
+{{- else -}}
 <nav class="crumb"><a href="../">{{ site.Title }}</a></nav>
 <header><h1>{{ .Title }}</h1>
 {{ with .Params.subtitle | default $m.subtitle }}<p>{{ . }}</p>{{ end }}
@@ -23,5 +26,6 @@
 </article>
 {{ else -}}
 <p>まだ講演の版はない．</p>
+{{ end -}}
 {{ end -}}
 {{ end }}

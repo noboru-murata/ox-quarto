@@ -26,3 +26,14 @@ time{font-variant-numeric:tabular-nums}
 ul.rev{margin:.3rem 0 0;padding-left:1.2rem;font-size:.9rem}
 footer{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem;font-size:.82rem;color:var(--muted)}
 footer a{color:inherit}
+/* 講義 (lectures．2026-12-06) */
+.no{color:var(--muted);font-weight:600;margin:0 0 .1rem;font-size:.9rem}
+article h3 .no{font-size:.9rem;margin-right:.3rem}
+article.session{padding:1rem 0}
+.deck{position:relative;width:100%;aspect-ratio:16/10;margin:1.2rem 0 .3rem;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.deck iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+nav.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 0;padding-top:1rem;border-top:1px solid var(--line);font-size:.92rem}
+nav.pager .up{margin:0 auto}
+ul.arts{margin:.5rem 0 0;padding-left:1.2rem}
+.article{margin:1rem 0 0}
+.article pre{overflow-x:auto;background:var(--chip);padding:.8rem;border-radius:6px}

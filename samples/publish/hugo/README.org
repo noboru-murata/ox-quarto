@@ -3,7 +3,7 @@
 talks の頁 (一覧・主題・版) を，tools/build-index.py の代わりに Hugo で作る試み．見た目は build-index.py と同じ
 (CSS をそのまま移した)．試験は ../test.sh の「Hugo で組む」．
 
-- themes/oxq-pages/: テーマ．build-index.py の頁の型を移したもの．talks に移すときは talks/themes/ に置く．
+- テーマ oxq-pages は ox-quarto/hugo/themes/oxq-pages (talks と lectures で共通．2026-12-06 に移した)．hugo.toml の themesDir で指す．
   - _partials/topics.html: static/<主題>/meta.yml と static/<主題>/<版>/meta.yml を os.ReadDir / os.ReadFile で読み，
     build-index.py の collect と同じ並びにする (data/ に写しを作らない．meta.yml が原本のまま)．
   - home.html (一覧) / section.html (主題) / page.html (版) / baseof.html (枠と CSS)．

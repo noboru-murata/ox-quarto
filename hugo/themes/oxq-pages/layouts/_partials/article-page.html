@@ -1,0 +1,5 @@
+{{- /* 手で書いた記事の頁 (講義の科目の下の content/<主題>/<名前>.md．page.html から)．引数: dict "page" 頁 "topic" 主題 */ -}}
+{{- $p := .page }}{{ $t := .topic -}}
+<nav class="crumb"><a href="../../">{{ site.Title }}</a>{{ with $t }} › <a href="../">{{ partial "ptitle" (dict "path" .id "default" .meta.title) }}</a>{{ end }}</nav>
+<header><h1>{{ $p.Title }}</h1>{{ with $p.Params.subtitle }}<p>{{ . }}</p>{{ end }}</header>
+<div class="article">{{ $p.Content }}</div>
