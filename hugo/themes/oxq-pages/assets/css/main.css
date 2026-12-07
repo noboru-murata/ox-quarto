@@ -71,3 +71,12 @@ article.course .links a{color:var(--ct,color-mix(in srgb,var(--c) 78%,#000));bac
 .theme-toggle:hover,.theme-toggle:focus-visible{opacity:1;outline:2px solid var(--accent)}
 .theme-toggle svg{width:1.2rem;height:1.2rem}
 @media print{.theme-toggle{display:none}}
+/* 講義の一覧のパネル (横長．左に題，右の決まった幅の欄にボタン．2026-12-07) */
+article.course.row{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:.3rem 1.5rem;align-items:center;padding:.55rem 0 .55rem 1rem;margin-top:.4rem}
+article.course.row h2{margin:0}
+article.course.row .sub,article.course.row .ev{margin:.1rem 0 0}
+article.course.row .links{margin:0}
+article.course .lab{font-size:.78rem;color:var(--muted);align-self:center}
+.tag{display:inline-block;font-size:.78rem;padding:.05rem .5rem;border:1px solid var(--line);border-radius:4px;color:var(--muted);margin-left:.5rem;vertical-align:middle;font-weight:400}
+a.ext::after{content:" \2197";font-size:.8em}
+@media (max-width:640px){article.course.row{grid-template-columns:1fr}}

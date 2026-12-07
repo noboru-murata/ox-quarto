@@ -238,6 +238,9 @@ YML
   is "  web 版と PDF と meta.yml (題は book-meta.yaml から)，一覧に「講義ノート」と web 版・PDF のリンク" sh -c "test -f '$LSITE/static/books/t-book/ch1.html' -a -f '$LSITE/static/books/t-book/t_book.pdf' && grep -q 'title: 作り物の本' '$LSITE/static/books/t-book/meta.yml' && grep -q '講義ノート</h2>' '$LSITE/docs/index.html' && grep -q 'href=\"books/t-book/t_book.pdf\"' '$LSITE/docs/index.html' && test -f '$LSITE/docs/books/t-book/index.html' && ! test -e '$B/_publish/t-book/.x'"
   printf 'books: [t-book, none]\n' >> "$LSITE/static/lect-pub/meta.yml"; (cd "$LSITE" && "$HUGO" --quiet) >/dev/null 2>&1
   is "  講義の meta.yml の books から講義の頁の資料へ (無い本は出さない)" sh -c "grep -q 'href=\"../books/t-book/index.html\">作り物の本 (web 版)' '$LSITE/docs/lect-pub/index.html' && ! grep -q 'books/none' '$LSITE/docs/lect-pub/index.html'"
+  mkdir -p "$LSITE/data"; printf 'order: [ext-course, lect-pub]\nexternal:\n  - {id: ext-course, title: 進行中の講義, url: "https://example.org/ext/", color: "#165e83"}\n  - {id: lect-pub, title: 重なり, url: "https://example.org/dup/"}\n' > "$LSITE/data/courses.yaml"
+  (cd "$LSITE" && "$HUGO" --quiet) >/dev/null 2>&1
+  is "  data/courses.yaml: lectures に無い講義は今の頁へ，order の順，static/ にある講義は external を使わない" sh -c "grep -q 'href=\"https://example.org/ext/\">進行中の講義' '$LSITE/docs/index.html' && ! grep -q 'example.org/dup' '$LSITE/docs/index.html' && test \$(grep -o 'id=\"ext-course\"\\|id=\"lect-pub\"' '$LSITE/docs/index.html' | head -1) = 'id=\"ext-course\"'"
   printf 'figures_cleared: false\n' > "$B/publish.yml"
   n=$((n + 1)); if bm publish; then bad "本も figures_cleared が true でないと止まる (通った)"; elif grep -q figures_cleared "$LOG/$n.log"; then good "本も figures_cleared が true でないと止まる (公開側は前のまま)"; else bad "本も figures_cleared が true でないと止まる"; fi
   rm "$B/_build/_book/t_book.pdf"

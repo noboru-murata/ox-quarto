@@ -5,31 +5,64 @@
 </header>
 {{ $all := partial "topics" . -}}
 {{ $topics := where $all "kind" "talk" -}}
-{{- /* 講義 (lectures): 科目の種類 (kind．今は course) ごとに見出しを分けて並べる (2026-12-06)．講義ノートの本は下の books */ -}}
-{{ range $g := hugo.Data.oxq.groups -}}
-{{ with where $all "kind" $g.kind -}}
-<h2 class="sec">{{ $g.label }}</h2>
+{{- /* 講義 (lectures．2026-12-06，12-07 に形を変えた): 1 つの講義を横長のパネル 1 つに．左に題 (講義の頁へのリンク) と回数・更新日，
+     右の決まった幅の欄 (縦にそろう) にボタン (講義の meta.yml の books の講義ノート)．
+     サイトの data/courses.yaml の order で並べ (無いものは後ろ)，external に lectures にまだ無い講義 (今の講義の頁へのリンク) を書ける．
+     external の id が static/ に出たらそちらを使う (external は無視される) */ -}}
+{{ $courses := where $all "kind" "course" -}}
+{{ $cfg := hugo.Data.courses | default dict -}}
+{{ $order := $cfg.order | default slice -}}
+{{ $ids := slice }}{{ range $courses }}{{ $ids = $ids | append .id }}{{ end -}}
+{{ $rows := slice -}}
+{{ range $i, $t := $courses -}}
+  {{ $k := 900 }}{{ range $j, $o := $order }}{{ if eq $o $t.id }}{{ $k = $j }}{{ end }}{{ end -}}
+  {{ $rows = $rows | append (dict "id" $t.id "meta" $t.meta "n" (len $t.sessions) "key" (printf "%03d %03d" $k $i)) -}}
+{{ end -}}
+{{ range $i, $e := $cfg.external | default slice -}}
+  {{ if not (in $ids $e.id) -}}
+  {{ $k := 900 }}{{ range $j, $o := $order }}{{ if eq $o $e.id }}{{ $k = $j }}{{ end }}{{ end -}}
+  {{ $rows = $rows | append (dict "id" $e.id "meta" $e "ext" true "key" (printf "%03d %03d" $k (add 500 $i))) -}}
+  {{ end -}}
+{{ end -}}
+{{ $books := partial "books" . -}}
+{{ with sort $rows "key" -}}
+<h2 class="sec">講義</h2>
 {{ range . -}}
 {{ $m := .meta }}{{ $tid := .id -}}
-<article id="{{ $tid }}" class="course" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
+<article id="{{ $tid }}" class="course row" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
+<div class="main">
+{{ if .ext -}}
+<h2><a class="ext" href="{{ $m.url }}">{{ $m.title }}</a><span class="tag">{{ $m.note | default "進行中・今の講義の頁" }}</span></h2>
+{{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
+{{ with $m.term }}<p class="ev">{{ . }}</p>{{ end }}
+{{ else -}}
 <h2><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h2>
 {{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
-<p class="ev">{{ with $m.term }}{{ . }}　{{ end }}全 {{ len .sessions }} 回{{ with $m.updated }}　更新 {{ partial "date" . }}{{ end }}</p>
-{{ partial "chips" (dict "items" (slice (dict "path" "" "label" "回の一覧")) "prefix" (printf "%s/" $tid)) }}
+<p class="ev">{{ with $m.term }}{{ . }}　{{ end }}全 {{ .n }} 回{{ with $m.updated }}　更新 {{ partial "date" . }}{{ end }}</p>
+{{ end -}}
+</div>
+<div class="side">
+{{ $li := slice -}}
+{{ with $m.books }}{{ $want := . }}{{ range $books }}{{ if in $want .id }}{{ $li = $li | append (dict "path" (printf "books/%s/" .id) "label" .meta.title) }}{{ end }}{{ end }}{{ end -}}
+{{ with $li }}<ul class="links"><li class="lab">{{ site.Params.books_label | default "講義ノート" }}</li>{{ range . }}<li><a href="{{ .path }}">{{ .label }}</a></li>{{ end }}</ul>{{ end }}
+</div>
 </article>
 {{ end -}}
 {{ end -}}
-{{ end -}}
-{{- /* 講義ノートの本 (static/books/．頁は作らず web 版と PDF へ．2026-12-07) */ -}}
-{{ with partial "books" . -}}
+{{- /* 講義ノートの本 (static/books/．頁は作らない．題が web 版へのリンク，右の欄に PDF．2026-12-07) */ -}}
+{{ with $books -}}
 <h2 class="sec">{{ site.Params.books_label | default "講義ノート" }}</h2>
 {{ range . -}}
-{{ $m := .meta -}}
-<article id="book-{{ .id }}" class="course book" style="--c:{{ $m.color | default "#5a6270" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
-<h2><a href="books/{{ .id }}/">{{ $m.title }}</a></h2>
+{{ $m := .meta }}{{ $bid := .id -}}
+<article id="book-{{ $bid }}" class="course row book" style="--c:{{ $m.color | default "#5a6270" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
+<div class="main">
+<h2><a href="books/{{ $bid }}/">{{ $m.title }}</a></h2>
 {{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
 {{ with $m.abstract }}<p class="small">{{ trim . " \n" }}</p>{{ end }}
-{{ partial "chips" (dict "items" $m.items "prefix" (printf "books/%s/" .id)) }}
+</div>
+<div class="side">
+{{ partial "chips" (dict "items" (where $m.items "kind" "!=" "web") "prefix" (printf "books/%s/" $bid)) }}
+</div>
 </article>
 {{ end -}}
 {{ end -}}
@@ -48,6 +81,6 @@
 {{ partial "chips" (dict "items" $links "prefix" (printf "%s/" $tid)) }}
 </article>
 {{ else -}}
-{{ if not (or $all (partial "books" .)) }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
+{{ if not (or $all (partial "books" .) (hugo.Data.courses | default dict).external) }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
 {{ end -}}
 {{ end }}
