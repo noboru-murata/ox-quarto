@@ -80,3 +80,4 @@ article.course .lab{font-size:.78rem;color:var(--muted);align-self:center}
 .tag{display:inline-block;font-size:.78rem;padding:.05rem .5rem;border:1px solid var(--line);border-radius:4px;color:var(--muted);margin-left:.5rem;vertical-align:middle;font-weight:400}
 a.ext::after{content:" \2197";font-size:.8em}
 @media (max-width:640px){article.course.row{grid-template-columns:1fr}}
+article.course .nolink{color:var(--fg)}
