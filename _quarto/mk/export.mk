@@ -32,6 +32,7 @@ OXQ_BIN ?= $(OXQ)/_quarto/bin
 EMACS   ?= emacs
 QUARTO  ?= quarto
 PYTHON  ?= python3
+UV      ?= uv
 LIBRARY ?= $(OXQ)/../biblio/bib/library.bib
 
 EXPORT_CMD = $(EMACS) --batch -Q -l $(OXQ_BIN)/export-batch.el

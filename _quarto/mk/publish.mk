@@ -59,10 +59,10 @@
 # 講義 (lectures．2026-12-07): PUB_ROOT に hugo.toml があれば Hugo のサイトとして扱う (PUB_SITE=hugo)．
 #   主題 (講義) を static/<PUB_ID>/ に写し，PUB_CONTENT (既定 ../publish/content) の記事 (md) を content/<PUB_ID>/ に写して，hugo で docs/ を組む．
 #   版は無い (make publish だけ)．検査は PUB_CHECK (公開側の tools/check.py，無ければ talks のもの) に公開側の check.yml を渡す．
-#   PUB_FILES は meta.yml から作れる (講義の course/Makefile で．export.mk の後):
+#   PUB_FILES は meta.yml から作れる (講義の course/Makefile で．export.mk の後．oxq-lecture-files.py は PyYAML を使うので uv で動かす):
 #     PUB_ID    := statistical-data-analysis1
 #     PUB_ROOT  := $(OXQ)/../lectures
-#     PUB_FILES := $(shell $(PYTHON) $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)
+#     PUB_FILES := $(shell $(UV) run --quiet --script $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)
 #     include _quarto/mk/publish.mk
 #   HUGO hugo (Hugo の実行ファイル)．
 # 元のファイル (*_FILES の左側) は，講演の Makefile の規則があればそれで作り直される．

@@ -213,7 +213,7 @@ sessions:
       - {kind: practice, path: code/practice01.qmd, label: 実習}
   - {n: 2, title: 二回目 (下書き), status: draft, items: [{kind: slides, path: slides/lecture02.html}]}
 YML
-  printf 'PUB_ID := lect-pub\nPUB_FILES := $(shell python3 $(OXQ)/_quarto/bin/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)\ninclude $(OXQ)/_quarto/mk/publish.mk\n' > "$C/course/Makefile"
+  printf 'PUB_ID := lect-pub\nPUB_FILES := $(shell uv run --quiet --script $(OXQ)/_quarto/bin/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)\ninclude $(OXQ)/_quarto/mk/publish.mk\n' > "$C/course/Makefile"
   lm() { ( cd "$C/course" && make --no-print-directory OXQ="$OXQ" PUB_ROOT="$LSITE" HUGO="$HUGO" "$@" ) >"$LOG/$n.log" 2>&1; }
   n=$((n + 1)); if lm publish; then good "講義の make publish (Hugo のサイトへ)"; else bad "講義の make publish (Hugo のサイトへ)"; tail -5 "$LOG/$n.log" | sed 's/^/       | /'; fi
   LP="$LSITE/static/lect-pub"

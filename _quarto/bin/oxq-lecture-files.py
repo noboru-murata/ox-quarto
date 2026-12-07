@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyyaml>=6"]
+# ///
 """oxq-lecture-files.py — 講義の publish/meta.yml から，make publish で写すファイルの組 (元=公開側) を作る (2026-12-07)．
 
 講義 (lectures) では，公開する資料の並びは meta.yml の items と sessions[].items に書いてある．それぞれの公開側のパス
@@ -7,11 +11,11 @@
   2. --map の置き場所 (公開側の先頭のフォルダごと．例 slides=_dist  code=.:../code)
 下書き (status: draft) の回の資料は写さない．--org を付けると，各回の org (と preamble.R) を org/ に足す (頁からはリンクしない)．
 
-    PUB_FILES = $(shell python3 $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --files ../publish/files \
+    PUB_FILES = $(shell $(UV) run --quiet --script $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --files ../publish/files \
                   --map slides=_dist --map pdfs=. --map code=.:../code --org .)
 
 出力は「元=公開側」を空白で区切った並び (publish.mk の PUB_FILES)．見つからない元は publish/files/ のパスで出し
-(make が「No rule to make target」で止まる)，標準エラーに知らせる．標準のライブラリと PyYAML だけ．
+(make が「No rule to make target」で止まる)，標準エラーに知らせる．標準のライブラリと PyYAML だけ (PEP 723 の依存に書いてあるので uv run --script で動かす．Mac の python3 には PyYAML が無い)．
 """
 from __future__ import annotations
 
