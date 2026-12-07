@@ -65,7 +65,7 @@ article.course .links a{color:var(--ct,color-mix(in srgb,var(--c) 78%,#000));bac
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) article.course .links a{color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 18%,var(--bg))}}
 :root[data-theme=dark] article.course .links a{color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 18%,var(--bg))}
 .small.bk{margin:.8rem 0 0}
-/* 白黒の切り替え (右下の丸いボタン．既定は OS の設定に従う．選んだものは localStorage の oxq-theme に．2026-12-07) */
+/* 白黒の切り替え (右下の丸いボタン．既定は OS の設定に従う．選んだものは localStorage の colorscheme に (トップの頁の hugo-coder と共有)．2026-12-07) */
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .theme-toggle{position:fixed;right:1rem;bottom:1rem;z-index:10;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.15);opacity:.85}
 .theme-toggle:hover,.theme-toggle:focus-visible{opacity:1;outline:2px solid var(--accent)}

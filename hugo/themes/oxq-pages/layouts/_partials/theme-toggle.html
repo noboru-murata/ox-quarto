@@ -1,4 +1,4 @@
-{{- /* 白黒の切り替えのボタン (右下．2026-12-07)．押すと今の見え方の反対にし，localStorage の oxq-theme (light / dark) に覚える．
+{{- /* 白黒の切り替えのボタン (右下．2026-12-07)．押すと今の見え方の反対にし，localStorage の colorscheme (light / dark) に覚える (トップの頁のテーマ hugo-coder と同じ名前．同じ origin なので白黒の選択を共有する)．
      覚えたものが無ければ OS の設定 (prefers-color-scheme) に従う．頁を描く前に head の script が data-theme を付ける */ -}}
 <button type="button" class="theme-toggle" aria-label="白黒を切り替える" title="白黒を切り替える"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
-<script>document.querySelector('.theme-toggle').addEventListener('click',function(){var r=document.documentElement,t=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=t==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('oxq-theme',n)}catch(e){}});</script>
+<script>document.querySelector('.theme-toggle').addEventListener('click',function(){var r=document.documentElement,t=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=t==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem("colorscheme",n)}catch(e){}});</script>

@@ -8,7 +8,7 @@
 <meta name="generator" content="oxq-pages (Hugo)">
 <title>{{ block "title" . }}{{ site.Title }}{{ end }}</title>
 <style>{{ (resources.Get "css/main.css").Content | safeCSS }}</style>
-<script>try{var t=localStorage.getItem("oxq-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("colorscheme")||localStorage.getItem("oxq-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 {{ if $lec -}}
 {{- /* 講義の頁 (講義の頁・回の頁・記事): 上に講義の題，左に回の並び，右に中身 (今の講義のサイトのテーマ docter の形．2026-12-06)．
