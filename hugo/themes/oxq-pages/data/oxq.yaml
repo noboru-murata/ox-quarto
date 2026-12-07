@@ -11,10 +11,11 @@ kinds:
   org: 原本 (org)
   practice: 実習
   answer: 解答例
+  web: web 版
+  book-pdf: PDF
 licenses:
   CC-BY-NC-4.0: {name: CC BY-NC 4.0, url: "https://creativecommons.org/licenses/by-nc/4.0/deed.ja"}
   CC-BY-4.0: {name: CC BY 4.0, url: "https://creativecommons.org/licenses/by/4.0/deed.ja"}
 # 講義 (lectures) の一覧の見出し (科目の meta.yml の kind)．この順に並べる
 groups:
   - {kind: course, label: 講義}
-  - {kind: book, label: 講義の書籍}

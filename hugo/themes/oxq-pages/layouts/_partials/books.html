@@ -1,0 +1,13 @@
+{{- /* 講義ノートの本 (lectures の static/books/<本>/meta.yml．2026-12-07)．本の頁は作らない (web 版は quarto book そのもの)．
+     返す: [{id, meta}...] (meta.yml の order，次に id の順)．講義の一覧 (home) と講義の頁の「資料」(meta.yml の books) が使う */ -}}
+{{- $bs := slice -}}
+{{- if fileExists "static/books" -}}
+  {{- range os.ReadDir "static/books" -}}
+    {{- $mp := printf "static/books/%s/meta.yml" .Name -}}
+    {{- if and .IsDir (fileExists $mp) -}}
+      {{- $m := os.ReadFile $mp | transform.Unmarshal -}}
+      {{- $bs = $bs | append (dict "id" .Name "meta" $m "key" (printf "%04d %s" (int ($m.order | default 999)) .Name)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (sort $bs "key") -}}

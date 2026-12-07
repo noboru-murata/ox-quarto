@@ -225,6 +225,23 @@ YML
   n=$((n + 1)); if lm publish-edition PUB_EDITION=2030-01-01 PUB_EDITION_FILES=x=y; then bad "講義の公開側には版が無い (通った)"; elif grep -q "版は無い" "$LOG/$n.log"; then good "講義の公開側には版が無い (make publish-edition は止まる)"; else bad "講義の公開側には版が無い"; fi
   rm "$C/code/practice01.qmd"
   n=$((n + 1)); if lm publish-check; then bad "meta.yml の資料の元が無いと止まる (通った)"; elif grep -q "の元が見つからない" "$LOG/$n.log"; then good "meta.yml の資料の元が無いと止まる"; else bad "meta.yml の資料の元が無いと止まる"; fi
+  # 講義ノートの本 (quarto book) を static/books/<ID>/ に (book-publish.mk．2026-12-07)
+  B="$WORK/tbook/t_book"; rm -rf "$WORK/tbook"; mkdir -p "$B/_build/_book/site_libs"
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>本</title></head><body><a href="ch1.html">1</a></body></html>\n' > "$B/_build/_book/index.html"
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>1</title></head><body>章</body></html>\n' > "$B/_build/_book/ch1.html"
+  printf 'x\n' > "$B/_build/_book/site_libs/q.js"; cp "$C/course/lecture01.pdf" "$B/_build/_book/t_book.pdf"
+  printf 'book:\n  title: "作り物の本"\n  subtitle: "副題"\n  author: "著者"\n' > "$B/book-meta.yaml"
+  printf 'figures_cleared: true\norder: 2\n' > "$B/publish.yml"
+  printf 'OXQ := %s\ninclude $(OXQ)/_quarto/mk/book-publish.mk\n' "$OXQ" > "$B/Makefile"
+  bm() { ( cd "$B" && make --no-print-directory PUB_ROOT="$LSITE" HUGO="$HUGO" "$@" ) >"$LOG/$n.log" 2>&1; }
+  n=$((n + 1)); if bm publish; then good "本の make publish (static/books/<ID>/．ID はフォルダ名の _ を - に)"; else bad "本の make publish"; tail -5 "$LOG/$n.log" | sed 's/^/       | /'; fi
+  is "  web 版と PDF と meta.yml (題は book-meta.yaml から)，一覧に「講義ノート」と web 版・PDF のリンク" sh -c "test -f '$LSITE/static/books/t-book/ch1.html' -a -f '$LSITE/static/books/t-book/t_book.pdf' && grep -q 'title: 作り物の本' '$LSITE/static/books/t-book/meta.yml' && grep -q '講義ノート</h2>' '$LSITE/docs/index.html' && grep -q 'href=\"books/t-book/t_book.pdf\"' '$LSITE/docs/index.html' && test -f '$LSITE/docs/books/t-book/index.html' && ! test -e '$B/_publish/t-book/.x'"
+  printf 'books: [t-book, none]\n' >> "$LSITE/static/lect-pub/meta.yml"; (cd "$LSITE" && "$HUGO" --quiet) >/dev/null 2>&1
+  is "  講義の meta.yml の books から講義の頁の資料へ (無い本は出さない)" sh -c "grep -q 'href=\"../books/t-book/index.html\">作り物の本 (web 版)' '$LSITE/docs/lect-pub/index.html' && ! grep -q 'books/none' '$LSITE/docs/lect-pub/index.html'"
+  printf 'figures_cleared: false\n' > "$B/publish.yml"
+  n=$((n + 1)); if bm publish; then bad "本も figures_cleared が true でないと止まる (通った)"; elif grep -q figures_cleared "$LOG/$n.log"; then good "本も figures_cleared が true でないと止まる (公開側は前のまま)"; else bad "本も figures_cleared が true でないと止まる"; fi
+  rm "$B/_build/_book/t_book.pdf"
+  n=$((n + 1)); if bm publish; then bad "本の PDF が無いと止まる (通った)"; elif grep -q "先に make" "$LOG/$n.log"; then good "本の PDF が無いと止まる"; else bad "本の PDF が無いと止まる"; fi
 fi
 
 say "-- 版の頁の QR コード (make publish-qr)"

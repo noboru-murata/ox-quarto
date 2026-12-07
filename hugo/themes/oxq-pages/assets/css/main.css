@@ -61,3 +61,4 @@ h1.lec-h{font-size:1.45rem;margin:0 0 .3rem;line-height:1.35}
 article.course{border-left:5px solid var(--c);padding-left:1rem;margin-top:.6rem}
 article.course .links a{color:var(--ct,color-mix(in srgb,var(--c) 78%,#000));background:color-mix(in srgb,var(--c) 10%,var(--bg))}
 @media (prefers-color-scheme:dark){article.course .links a{color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 18%,var(--bg))}}
+.small.bk{margin:.8rem 0 0}

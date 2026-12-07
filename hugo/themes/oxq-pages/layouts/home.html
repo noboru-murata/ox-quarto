@@ -5,7 +5,7 @@
 </header>
 {{ $all := partial "topics" . -}}
 {{ $topics := where $all "kind" "talk" -}}
-{{- /* 講義 (lectures): 科目の種類 (kind: course / book) ごとに見出しを分けて並べる (2026-12-06) */ -}}
+{{- /* 講義 (lectures): 科目の種類 (kind．今は course) ごとに見出しを分けて並べる (2026-12-06)．講義ノートの本は下の books */ -}}
 {{ range $g := hugo.Data.oxq.groups -}}
 {{ with where $all "kind" $g.kind -}}
 <h2 class="sec">{{ $g.label }}</h2>
@@ -18,6 +18,19 @@
 {{ partial "chips" (dict "items" (slice (dict "path" "" "label" "回の一覧")) "prefix" (printf "%s/" $tid)) }}
 </article>
 {{ end -}}
+{{ end -}}
+{{ end -}}
+{{- /* 講義ノートの本 (static/books/．頁は作らず web 版と PDF へ．2026-12-07) */ -}}
+{{ with partial "books" . -}}
+<h2 class="sec">{{ site.Params.books_label | default "講義ノート" }}</h2>
+{{ range . -}}
+{{ $m := .meta -}}
+<article id="book-{{ .id }}" class="course book" style="--c:{{ $m.color | default "#5a6270" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
+<h2><a href="books/{{ .id }}/">{{ $m.title }}</a></h2>
+{{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
+{{ with $m.abstract }}<p class="small">{{ trim . " \n" }}</p>{{ end }}
+{{ partial "chips" (dict "items" $m.items "prefix" (printf "books/%s/" .id)) }}
+</article>
 {{ end -}}
 {{ end -}}
 {{ range $topics -}}
@@ -35,6 +48,6 @@
 {{ partial "chips" (dict "items" $links "prefix" (printf "%s/" $tid)) }}
 </article>
 {{ else -}}
-{{ if not $all }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
+{{ if not (or $all (partial "books" .)) }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
 {{ end -}}
 {{ end }}

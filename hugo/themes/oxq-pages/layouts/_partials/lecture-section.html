@@ -2,9 +2,21 @@
 {{- $p := .page }}{{ $t := .topic }}{{ $m := $t.meta -}}
 <h1 class="lec-h">概要</h1>
 {{ with $p.Content }}<div class="abs">{{ . }}</div>{{ else }}{{ with $m.abstract }}<p class="abs">{{ trim . " \n" }}</p>{{ end }}{{ end }}
-{{ with $m.items -}}
+{{- /* meta.yml の books: [本の id ...] は講義ノートの本 (static/books/<本>/) の web 版と PDF へのリンク (2026-12-07) */ -}}
+{{ $bks := slice -}}
+{{ with $m.books -}}{{ $want := . -}}
+{{ range partial "books" $p -}}{{ $b := . -}}
+{{ if in $want $b.id -}}
+{{ range $b.meta.items -}}
+{{ $bks = $bks | append (dict "path" (printf "../books/%s/%s" $b.id .path) "label" (printf "%s (%s)" $b.meta.title (.label | default (index hugo.Data.oxq.kinds .kind) | default "資料"))) -}}
+{{ end -}}
+{{ end -}}
+{{ end -}}
+{{ end -}}
+{{ if or $m.items $bks -}}
 <h2 class="sec">資料</h2>
-{{ partial "chips" (dict "items" .) }}
+{{ partial "chips" (dict "items" $m.items) }}
+{{ with $bks }}<p class="small bk">講義ノート</p>{{ partial "chips" (dict "items" .) }}{{ end }}
 {{ end -}}
 <h2 class="sec">回</h2>
 {{ range $t.sessions -}}
