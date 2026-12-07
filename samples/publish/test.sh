@@ -259,6 +259,12 @@ if [ -n "$HUGO" ]; then
   n=$((n + 1)); if (cd "$HT" && make --no-print-directory check) >"$LOG/$n.log" 2>&1 && grep -q '版 publish-sample/2030-01-15' "$LOG/$n.log"; then good "  talks の make check が static/ の主題と版を調べる"; else bad "  talks の make check が static/ の主題と版を調べる"; fi
   ok "  版の出し直し (PUB_FIX) も static/ の版に" 2030-01-20 publish-edition PUB_ROOT="$HT" HUGO="$HUGO" PUB_FIX="訂正の試験"
   is "  訂正の記録が版の頁に出る" grep -q '訂正の試験' "$HT/docs/publish-sample/2030-01-15/index.html"
+  # 同じ講演のフォルダから研究紹介 (拡張版) を出す (make publish-ext)
+  printf 'title: 作り物の講演の拡張版\nkind: intro\nrelated: publish-sample\nlicense: CC-BY-NC-4.0\npublish: {notes: false, figures_cleared: true}\nitems:\n  - {kind: report, path: report/ext.html, label: 解説 (拡張版)}\n' > "$WORK/sample/publish/meta-ext.yml"
+  ng "  publish-ext は PUB_EXT_ID が要る" "PUB_EXT_ID" 2030-02-01 publish-ext PUB_ROOT="$HT" HUGO="$HUGO"
+  ok "  make publish-ext (同じ講演のフォルダから研究紹介の主題を)" 2030-02-01 publish-ext PUB_ROOT="$HT" HUGO="$HUGO" PUB_EXT_ID=publish-sample-ext "PUB_EXT_FILES=companion.html=report/ext.html ../demo/sample-demo.html=demo/sample-demo.html"
+  is "  研究紹介の主題 (kind: intro) ができ，講演の主題と版はそのまま，一覧に拡張版のボタン" sh -c "grep -q '^kind: intro' '$HT/static/publish-sample-ext/meta.yml' && test -f '$HT/static/publish-sample-ext/report/ext.html' -a -f '$HT/static/publish-sample/report/sample-report.html' -a -f '$HT/static/publish-sample/2030-01-15/meta.yml' && grep -q 'href=\"publish-sample-ext/\">拡張版' '$HT/docs/index.html'"
+  rm -rf "$HT/static/publish-sample-ext"
   # 研究紹介・論文解説 (kind: intro / paper．2026-12-07)
   I="$HT/static/intro-sample"; P="$HT/static/paper-sample"; mkdir -p "$I/talk" "$P/talk"
   printf '<!doctype html><html><head><meta charset="utf-8"><title>x</title></head><body><section><h1>x</h1></section></body></html>\n' > "$I/talk/intro.html"; cp "$I/talk/intro.html" "$P/talk/paper.html"

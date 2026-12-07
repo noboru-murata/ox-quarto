@@ -53,6 +53,9 @@
 #   make publish-draft DRAFT=<名前>  議論用 (非公開) の写し DRAFT_SRC/<名前>/ を合言葉で暗号化して drafts/<DRAFT_ID>/<名前>/ に置く
 #                              (oxq-draft.py．talks には触れない．drafts の commit と push は手で)
 #   make draft-pass            講演の合言葉のファイル DRAFT_PASS を作って表示する (初めの一度．既にあれば表示だけ)
+#   make publish-ext           同じ講演のフォルダから研究紹介 (拡張版．kind: intro) を別の主題 PUB_EXT_ID として出す (talks/PUBLISHING.md の 11)．
+#                              PUB_EXT_META (既定 ../publish/meta-ext.yml) と PUB_EXT_FILES (PUB_FILES と同じ書き方)．版は無い．
+#                              publish-ext-check / publish-ext-diff も．中身は make publish PUB_ID=$(PUB_EXT_ID) … と同じ
 #   どれも最後に公開側の頁を作り直す (Hugo のサイトは hugo で docs/，旧形式は build-index.py)．talks の commit と push は手で．
 #   並列 (-j) では動かさない．
 #
@@ -147,7 +150,7 @@ publish-handout-guard:
         publish-edition publish-edition-stage publish-edition-check publish-edition-diff \
         publish-all publish-guard publish-edition-guard publish-qr \
         talk-handout publish-handout-guard $(PUB_HANDOUT_NAMES) \
-        publish-draft draft-pass draft-guard
+        publish-draft draft-pass draft-guard publish-ext publish-ext-check publish-ext-diff
 
 ## 確認 (rsync --delete の前に必ず通す) ------------------------------------
 publish-guard:
@@ -256,3 +259,15 @@ draft-pass: draft-guard
 	  echo "== $(DRAFT_PASS) を作った"; \
 	else echo "== $(DRAFT_PASS) は既にある (変えるときは消してから．変えたら写しを出し直す)"; fi
 	@echo "   合言葉: $$(head -1 "$(DRAFT_PASS)")   (URL とは別の経路で共同研究者に伝える)"
+
+# 研究紹介 (拡張版) を同じ講演のフォルダから別の主題として出す (2026-12-07．talks/PUBLISHING.md の 11)．
+# 講演の版とは別の主題 (kind: intro，related: <この講演の PUB_ID>)．いつも最新で版は無い．
+PUB_EXT_ID    ?=
+PUB_EXT_META  ?= ../publish/meta-ext.yml
+PUB_EXT_FILES ?=
+publish-ext publish-ext-check publish-ext-diff:
+	@test -n "$(PUB_EXT_ID)" || { echo "publish.mk: PUB_EXT_ID (研究紹介の主題の id．例 $(PUB_ID)-ext) が空" >&2; exit 1; }
+	@test "$(PUB_EXT_ID)" != "$(PUB_ID)" || { echo "publish.mk: PUB_EXT_ID は講演の PUB_ID と別の名前にする" >&2; exit 1; }
+	@test -n "$(strip $(PUB_EXT_FILES))" || { echo "publish.mk: PUB_EXT_FILES が空" >&2; exit 1; }
+	@$(MAKE) --no-print-directory $(subst publish-ext,publish,$@) PUB_ID=$(PUB_EXT_ID) PUB_META=$(PUB_EXT_META) \
+	  PUB_FILES="$(PUB_EXT_FILES)" PUB_DIST="$(PUB_DIST)" PUB_EDITION= PUB_EDITION_FILES=
