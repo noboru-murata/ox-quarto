@@ -1,5 +1,7 @@
 {{ define "title" }}{{ site.Title }}{{ end }}
 {{ define "main" -}}
+{{- /* サイトの外のトップの頁へ戻るリンク (hugo.toml の [params.home] url・label．2026-12-07) */ -}}
+{{ with site.Params.home }}{{ with .url }}<nav class="crumb home"><a href="{{ . }}">← {{ $.Site.Params.home.label | default "トップの頁" }}</a></nav>{{ end }}{{ end }}
 <header><h1>{{ site.Title }}</h1>
 {{ with .Content }}{{ . }}{{ else }}{{ with site.Params.description }}<p>{{ . }}</p>{{ end }}{{ end }}
 </header>
