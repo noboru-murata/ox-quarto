@@ -75,9 +75,9 @@
 {{ end -}}
 {{- /* 講演 (talks)．2026-12-07: 上に学外での講演 (kind 無し = talk．当日の資料と小さな訂正だけ)，
      下に研究紹介・論文解説 (kind: intro / paper．大学院の講義・模擬講義などで使う．いつも最新で版は作らない．related: でもとの講演を指す)．
-     下が無ければ見出しは出さない (今までどおり)．どれも div.plist に入れ，partial "plist-js" で最初の 6 件だけ出し，さらに表示・絞り込み (15 件を超えたら) */ -}}
+     上の見出しは下があるか hugo.toml に params.talks_label があれば出す．どれも div.plist に入れ，partial "plist-js" で最初の 6 件だけ出し，さらに表示・絞り込み (15 件を超えたら) */ -}}
 {{ $intros := where $all "kind" "in" (slice "intro" "paper") -}}
-{{ if and $topics $intros }}<h2 class="sec">{{ site.Params.talks_label | default "学外での講演" }}</h2>{{ end -}}
+{{ if and $topics (or $intros site.Params.talks_label) }}<h2 class="sec">{{ site.Params.talks_label | default "学外での講演" }}</h2>{{ end -}}
 {{ with $topics -}}
 <div class="plist">
 {{ range . -}}
