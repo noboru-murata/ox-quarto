@@ -29,6 +29,7 @@
 {{ $books := partial "books" . -}}
 {{ with sort $rows "key" -}}
 <h2 class="sec">講義</h2>
+<div class="plist">
 {{ range . -}}
 {{ $m := .meta }}{{ $tid := .id -}}
 <article id="{{ $tid }}" class="course row" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
@@ -51,10 +52,12 @@
 </div>
 </article>
 {{ end -}}
+</div>
 {{ end -}}
 {{- /* 講義ノートの本 (static/books/．頁は作らない．題が web 版へのリンク，右の欄に PDF．2026-12-07) */ -}}
 {{ with $books -}}
 <h2 class="sec">{{ site.Params.books_label | default "講義ノート" }}</h2>
+<div class="plist">
 {{ range . -}}
 {{ $m := .meta }}{{ $bid := .id -}}
 <article id="book-{{ $bid }}" class="course row book" style="--c:{{ $m.color | default "#5a6270" | safeCSS }}{{ with $m.color_text }};--ct:{{ . | safeCSS }}{{ end }}">
@@ -68,8 +71,16 @@
 </div>
 </article>
 {{ end -}}
+</div>
 {{ end -}}
-{{ range $topics -}}
+{{- /* 講演 (talks)．2026-12-07: 上に学外での講演 (kind 無し = talk．当日の資料と小さな訂正だけ)，
+     下に研究紹介・論文解説 (kind: intro / paper．大学院の講義・模擬講義などで使う．いつも最新で版は作らない．related: でもとの講演を指す)．
+     下が無ければ見出しは出さない (今までどおり)．どれも div.plist に入れ，partial "plist-js" で最初の 6 件だけ出し，さらに表示・絞り込み (15 件を超えたら) */ -}}
+{{ $intros := where $all "kind" "in" (slice "intro" "paper") -}}
+{{ if and $topics $intros }}<h2 class="sec">{{ site.Params.talks_label | default "学外での講演" }}</h2>{{ end -}}
+{{ with $topics -}}
+<div class="plist">
+{{ range . -}}
 {{ $m := .meta }}{{ $tid := .id -}}
 <article id="{{ $tid }}">
 <h2><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h2>
@@ -78,12 +89,34 @@
 {{ with .editions -}}
 {{ $latest := index . 0 }}{{ $n := len . -}}
 <p class="ev">最新の講演: {{ partial "event" $latest.meta }}{{ if gt $n 1 }}　(ほか {{ sub $n 1 }} 回){{ end }}</p>
-{{ $links = $links | append (dict "path" (printf "%s/" $latest.name) "label" "最新の講演の資料") -}}
+{{ $links = $links | append (dict "path" (printf "%s/%s/" $tid $latest.name) "label" "最新の講演の資料") -}}
 {{ end -}}
-{{ $links = $links | append (dict "path" "" "label" "解説・デモ・講演の一覧") -}}
-{{ partial "chips" (dict "items" $links "prefix" (printf "%s/" $tid)) }}
+{{ $links = $links | append (dict "path" (printf "%s/" $tid) "label" "解説・デモ・講演の一覧") -}}
+{{ range where $intros "meta.related" $tid }}{{ $links = $links | append (dict "path" (printf "%s/" .id) "label" "拡張版") }}{{ end -}}
+{{ partial "chips" (dict "items" $links) }}
 </article>
-{{ else -}}
-{{ if not (or $all (partial "books" .) (hugo.Data.courses | default dict).external) }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
 {{ end -}}
+</div>
+{{ end -}}
+{{ with $intros -}}
+<h2 class="sec">{{ site.Params.intros_label | default "研究紹介・論文解説" }}</h2>
+<p class="small note-sec">{{ site.Params.intros_note | default "大学院の講義・模擬講義などで使うスライド．講演の拡張版と論文の解説 (加筆していく資料)．" }}</p>
+<div class="plist">
+{{ range . -}}
+{{ $m := .meta }}{{ $tid := .id -}}
+<article id="{{ $tid }}" class="course row intro" style="--c:{{ $m.color | default (cond (eq .kind "paper") "#7a5a9a" "#2f7d6b") | safeCSS }}">
+<div class="main">
+<h2><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a><span class="tag">{{ cond (eq .kind "paper") "論文解説" "研究紹介" }}</span></h2>
+{{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
+<p class="ev">更新 {{ partial "date" $m.updated }}</p>
+</div>
+<div class="side">
+{{ partial "intro-links" (dict "topic" . "all" $all "prefix" (printf "%s/" $tid) "up" "") }}
+</div>
+</article>
+{{ end -}}
+</div>
+{{ end -}}
+{{ if not (or $all (partial "books" .) (hugo.Data.courses | default dict).external) }}<article><p>{{ site.Params.empty | default "まだ講演はない．" }}</p></article>{{ end }}
+{{ partial "plist-js" . }}
 {{ end }}

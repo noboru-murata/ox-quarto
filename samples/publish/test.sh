@@ -259,6 +259,17 @@ if [ -n "$HUGO" ]; then
   n=$((n + 1)); if (cd "$HT" && make --no-print-directory check) >"$LOG/$n.log" 2>&1 && grep -q '版 publish-sample/2030-01-15' "$LOG/$n.log"; then good "  talks の make check が static/ の主題と版を調べる"; else bad "  talks の make check が static/ の主題と版を調べる"; fi
   ok "  版の出し直し (PUB_FIX) も static/ の版に" 2030-01-20 publish-edition PUB_ROOT="$HT" HUGO="$HUGO" PUB_FIX="訂正の試験"
   is "  訂正の記録が版の頁に出る" grep -q '訂正の試験' "$HT/docs/publish-sample/2030-01-15/index.html"
+  # 研究紹介・論文解説 (kind: intro / paper．2026-12-07)
+  I="$HT/static/intro-sample"; P="$HT/static/paper-sample"; mkdir -p "$I/talk" "$P/talk"
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>x</title></head><body><section><h1>x</h1></section></body></html>\n' > "$I/talk/intro.html"; cp "$I/talk/intro.html" "$P/talk/paper.html"
+  printf 'id: intro-sample\ntitle: 作り物の拡張版\nkind: intro\nrelated: publish-sample\nlicense: CC-BY-NC-4.0\nupdated: 2030-02-01\npublish: {notes: false, figures_cleared: true}\nitems:\n  - {kind: slides, path: talk/intro.html, label: スライド}\n' > "$I/meta.yml"
+  printf 'id: paper-sample\ntitle: 作り物の論文解説\nkind: paper\nlicense: CC-BY-NC-4.0\nupdated: 2030-02-02\npaper: {doi: 10.0000/xyz, cite: 著者 (2030) 題}\npublish: {notes: false, figures_cleared: true}\nitems:\n  - {kind: slides, path: talk/paper.html, label: スライド}\n' > "$P/meta.yml"
+  n=$((n + 1)); if (cd "$HT" && uv run --quiet --script tools/check.py static/intro-sample static/paper-sample) >"$LOG/$n.log" 2>&1; then good "  研究紹介・論文解説の主題が check.py を通る"; else bad "  研究紹介・論文解説の主題が check.py を通る"; fi
+  (cd "$HT" && "$HUGO" --quiet) >/dev/null 2>&1
+  is "  一覧: 上に「学外での講演」，下に「研究紹介・論文解説」(札・もとの講演・論文)，講演に「拡張版」のボタン" sh -c "grep -q '学外での講演</h2>' '$HT/docs/index.html' && grep -q '研究紹介・論文解説</h2>' '$HT/docs/index.html' && grep -q 'href=\"https://doi.org/10.0000/xyz\">論文' '$HT/docs/index.html' && grep -q 'href=\"publish-sample/\">もとの講演' '$HT/docs/index.html' && grep -q 'href=\"intro-sample/\">拡張版' '$HT/docs/index.html'"
+  is "  研究紹介の頁 (資料ともとの講演．講演の版の見出しは無い)，講演の主題と版の頁から拡張版へ" sh -c "grep -q 'href=\"../publish-sample/\">もとの講演' '$HT/docs/intro-sample/index.html' && ! grep -q '>講演</h2>' '$HT/docs/intro-sample/index.html' && grep -q 'href=\"../intro-sample/\">' '$HT/docs/publish-sample/index.html' && grep -q '拡張版は <a href=\"../../intro-sample/\">' '$HT/docs/publish-sample/2030-01-15/index.html'"
+  printf 'paper: {cite: x}\n' >> "$P/meta.yml"; sed -i.bak 's/^kind: paper/kind: papers/' "$P/meta.yml"
+  n=$((n + 1)); if (cd "$HT" && uv run --quiet --script tools/check.py static/paper-sample) >"$LOG/$n.log" 2>&1; then bad "  kind の誤りで止まる (通った)"; elif grep -q 'kind (papers)' "$LOG/$n.log"; then good "  kind の誤りで止まる"; else bad "  kind の誤りで止まる"; fi
 else
   say "  (hugo が無いので飛ばす)"
 fi

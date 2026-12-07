@@ -15,11 +15,25 @@
 {{ with .Params.subtitle | default $m.subtitle }}<p>{{ . }}</p>{{ end }}
 </header>
 {{ with .Content }}<div class="abs">{{ . }}</div>{{ else }}{{ with $m.abstract }}<p class="abs">{{ trim . " \n" }}</p>{{ end }}{{ end }}
+{{ $all := partial "topics" . -}}
+{{ if in (slice "intro" "paper") $t.kind -}}
+{{- /* 研究紹介・論文解説 (2026-12-07): 資料，もとの講演，論文．版は作らない (あれば下に出す) */ -}}
+<h2 class="sec">資料</h2>
+{{ partial "intro-links" (dict "topic" $t "all" $all "prefix" "" "up" "../") }}
+{{ with $m.paper }}{{ with .cite }}<p class="small">論文: {{ . }}</p>{{ end }}{{ end }}
+<p class="small">更新 {{ partial "date" $m.updated }}　{{ partial "license" $m }}</p>
+{{ else -}}
 {{ with $m.items -}}
 <h2 class="sec">最新の資料</h2>
 {{ partial "chips" (dict "items" .) }}
 <p class="small">更新 {{ partial "date" $m.updated }}　{{ partial "license" $m }}</p>
 {{ end -}}
+{{ with where (where $all "kind" "in" (slice "intro" "paper")) "meta.related" $t.id -}}
+<h2 class="sec">拡張版</h2>
+<ul class="links">{{ range . }}<li><a href="../{{ .id }}/">{{ partial "ptitle" (dict "path" .id "default" .meta.title) }}</a></li>{{ end }}</ul>
+{{ end -}}
+{{ end -}}
+{{ if or (not (in (slice "intro" "paper") $t.kind)) $t.editions -}}
 <h2 class="sec">講演</h2>
 {{ range $t.editions -}}
 {{ $e := .meta -}}
@@ -31,6 +45,7 @@
 </article>
 {{ else -}}
 <p>まだ講演の版はない．</p>
+{{ end -}}
 {{ end -}}
 {{ end -}}
 {{ end }}

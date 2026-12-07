@@ -1,0 +1,8 @@
+{{- /* 研究紹介・論文解説 (kind: intro / paper) のボタン: 資料 (items)，もとの講演 (related)，論文 (paper.url か paper.doi)．2026-12-07
+     引数: dict "topic" 主題 "all" 全主題 "prefix" 資料のパスの前 (一覧では "<id>/") "up" サイトの根への道 (一覧では ""，主題の頁では "../") */ -}}
+{{- $t := .topic }}{{ $m := $t.meta }}{{ $up := .up -}}
+{{- $li := slice -}}
+{{- range $m.items -}}{{ if and . (isset . "path") }}{{ $li = $li | append (dict "path" (printf "%s%s" $.prefix .path) "label" (.label | default (index hugo.Data.oxq.kinds .kind) | default "資料")) }}{{ end }}{{ end -}}
+{{- with $m.related -}}{{ $rel := . }}{{ range where $.all "id" $rel }}{{ $li = $li | append (dict "path" (printf "%s%s/" $up .id) "label" "もとの講演") }}{{ end }}{{ end -}}
+{{- with $m.paper -}}{{ $u := .url | default (cond (isset . "doi") (printf "https://doi.org/%s" .doi) "") }}{{ with $u }}{{ $li = $li | append (dict "path" . "label" "論文") }}{{ end }}{{ end -}}
+{{- partial "chips" (dict "items" $li) -}}

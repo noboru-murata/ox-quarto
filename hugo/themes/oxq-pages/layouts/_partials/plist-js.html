@@ -1,0 +1,31 @@
+{{- /* 長い一覧 (div.plist の中の article) を最初の 6 件だけ出し，「さらに表示」で 6 件ずつ足す．15 件を超えた一覧には絞り込みの欄
+     (題・副題・会場などの文字)．JavaScript が無ければ全件が出る (2026-12-07)．件数は hugo.toml の params.list_step / list_filter */ -}}
+<script>
+(function(){
+  var STEP={{ site.Params.list_step | default 6 }},FILTER={{ site.Params.list_filter | default 15 }};
+  document.querySelectorAll('.plist').forEach(function(box){
+    var items=[].slice.call(box.children).filter(function(e){return e.tagName==='ARTICLE'});
+    if(items.length<=STEP)return;
+    var shown=STEP,q='';
+    var more=document.createElement('button');more.type='button';more.className='plist-more';
+    var input=null;
+    function draw(){
+      var hits=items.filter(function(e){return !q||e.textContent.toLowerCase().indexOf(q)>=0});
+      items.forEach(function(e){e.hidden=true});
+      hits.forEach(function(e,i){e.hidden=!q&&i>=shown});
+      var rest=q?0:hits.length-shown;
+      more.hidden=rest<=0;more.textContent='さらに表示 (あと '+rest+' 件)';
+      if(input)input.setAttribute('aria-label','絞り込み ('+hits.length+' 件)');
+    }
+    more.addEventListener('click',function(){shown+=STEP;draw()});
+    if(items.length>FILTER){
+      input=document.createElement('input');input.type='search';input.className='plist-filter';
+      input.placeholder='絞り込み (題・副題・会場など)';
+      input.addEventListener('input',function(){q=input.value.trim().toLowerCase();draw()});
+      box.parentNode.insertBefore(input,box);
+    }
+    box.parentNode.insertBefore(more,box.nextSibling);
+    draw();
+  });
+})();
+</script>
