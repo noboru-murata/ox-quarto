@@ -186,7 +186,7 @@ PY2
   LSITE="$WORK/lsite"; C="$WORK/lcourse"; rm -rf "$LSITE" "$C"
   mkdir -p "$LSITE/content" "$LSITE/static" "$C/course/_dist" "$C/code" "$C/publish/files/zips" "$C/publish/content"
   cp "$WORK/sample/hugo/content/_content.gotmpl" "$LSITE/content/"
-  printf 'baseURL = "https://example.org/lectures/"\ntitle = "講義資料"\ntheme = "oxq-pages"\nthemesDir = "%s"\npublishDir = "docs"\ndisablePathToLower = true\ndisableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]\n' "$OXQ/hugo/themes" > "$LSITE/hugo.toml"
+  printf 'baseURL = "https://example.org/lectures/"\ntitle = "講義資料"\ntheme = "oxq-pages"\nthemesDir = "%s"\npublishDir = "docs"\ndisablePathToLower = true\ndisableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]\n[params]\neditions = false\n' "$OXQ/hugo/themes" > "$LSITE/hugo.toml"
   printf '# 試験用の lectures\n' > "$LSITE/PUBLISHING.md"
   printf 'allow_ext: [".R", ".qmd", ".org", ".zip", ".csv"]\n' > "$LSITE/check.yml"
   printf '<!doctype html><html><head><meta charset="utf-8"><title>一回目</title></head><body><section><h1>一回目</h1></section></body></html>\n' > "$C/course/_dist/lecture01.html"
@@ -245,6 +245,22 @@ YML
   n=$((n + 1)); if bm publish; then bad "本も figures_cleared が true でないと止まる (通った)"; elif grep -q figures_cleared "$LOG/$n.log"; then good "本も figures_cleared が true でないと止まる (公開側は前のまま)"; else bad "本も figures_cleared が true でないと止まる"; fi
   rm "$B/_build/_book/t_book.pdf"
   n=$((n + 1)); if bm publish; then bad "本の PDF が無いと止まる (通った)"; elif grep -q "先に make" "$LOG/$n.log"; then good "本の PDF が無いと止まる"; else bad "本の PDF が無いと止まる"; fi
+fi
+
+say "-- Hugo の talks (hugo.toml のある公開側に主題と版を写して hugo．2026-12-07 から本物の talks の形)"
+if [ -n "$HUGO" ]; then
+  HT="$WORK/htalks"; rm -rf "$HT"; mkdir -p "$HT/content" "$HT/static"
+  cp -R "$TALKS/PUBLISHING.md" "$TALKS/Makefile" "$TALKS/tools" "$HT/"; : > "$HT/static/.nojekyll"
+  cp "$WORK/sample/hugo/content/_content.gotmpl" "$HT/content/"
+  printf 'baseURL = "https://example.org/talks/"\ntitle = "講演資料"\ntheme = "oxq-pages"\nthemesDir = "%s"\npublishDir = "docs"\ncleanDestinationDir = true\ndisablePathToLower = true\ndisableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]\n' "$OXQ/hugo/themes" > "$HT/hugo.toml"
+  echo "試験用の写し" > "$HT/.sandbox"
+  ok "Hugo の talks に publish-all (主題と版)" 2030-01-10 publish-all PUB_ROOT="$HT" HUGO="$HUGO"
+  is "  static/<主題>/ と static/<主題>/<版>/ に資料，docs/ に一覧・主題・版の頁" sh -c "test -f '$HT/static/publish-sample/report/sample-report.html' -a -f '$HT/static/publish-sample/2030-01-15/talk/publish-sample.html' -a -f '$HT/docs/index.html' -a -f '$HT/docs/publish-sample/index.html' -a -f '$HT/docs/publish-sample/2030-01-15/index.html' -a -f '$HT/docs/publish-sample/2030-01-15/talk/publish-sample.html' && ! test -e '$HT/publish-sample' && ! test -e '$HT/static/publish-sample/index.html'"
+  n=$((n + 1)); if (cd "$HT" && make --no-print-directory check) >"$LOG/$n.log" 2>&1 && grep -q '版 publish-sample/2030-01-15' "$LOG/$n.log"; then good "  talks の make check が static/ の主題と版を調べる"; else bad "  talks の make check が static/ の主題と版を調べる"; fi
+  ok "  版の出し直し (PUB_FIX) も static/ の版に" 2030-01-20 publish-edition PUB_ROOT="$HT" HUGO="$HUGO" PUB_FIX="訂正の試験"
+  is "  訂正の記録が版の頁に出る" grep -q '訂正の試験' "$HT/docs/publish-sample/2030-01-15/index.html"
+else
+  say "  (hugo が無いので飛ばす)"
 fi
 
 say "-- 版の頁の QR コード (make publish-qr)"

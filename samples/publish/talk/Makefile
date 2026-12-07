@@ -48,7 +48,10 @@ sandbox:
 	@if [ -d "$(PUB_ROOT)" ] && [ ! -f "$(PUB_ROOT)/.sandbox" ]; then echo "samples/publish: $(PUB_ROOT) は写しではないので消さない" >&2; exit 1; fi
 	rm -rf $(PUB_ROOT)
 	mkdir -p $(PUB_ROOT)
-	cp -R $(TALKS)/PUBLISHING.md $(TALKS)/site.yml $(TALKS)/Makefile $(TALKS)/.nojekyll $(TALKS)/tools $(PUB_ROOT)/
+	cp -R $(TALKS)/PUBLISHING.md $(TALKS)/Makefile $(TALKS)/tools $(PUB_ROOT)/
+	@# 写しは旧形式 (主題が直下．build-index.py の index.html)．本物の talks は 2026-12-07 から Hugo (試験は test.sh の「Hugo の talks」)
+	printf 'title: 講演資料\ndescription: 村田 昇の講演のスライド・配布用 PDF・解説文・デモ\nlang: ja\nfooter: 資料は CC BY-NC 4.0，コードは MIT (README)．\n' > $(PUB_ROOT)/site.yml
+	: > $(PUB_ROOT)/.nojekyll
 	rm -rf $(PUB_ROOT)/tools/__pycache__
 	@echo "試験用の写し (samples/publish の make sandbox)．消してよい．" > $(PUB_ROOT)/.sandbox
 	@cd $(PUB_ROOT) && $(UV) run --quiet --script tools/build-index.py .

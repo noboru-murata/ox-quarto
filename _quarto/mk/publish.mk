@@ -53,12 +53,13 @@
 #   make publish-draft DRAFT=<名前>  議論用 (非公開) の写し DRAFT_SRC/<名前>/ を合言葉で暗号化して drafts/<DRAFT_ID>/<名前>/ に置く
 #                              (oxq-draft.py．talks には触れない．drafts の commit と push は手で)
 #   make draft-pass            講演の合言葉のファイル DRAFT_PASS を作って表示する (初めの一度．既にあれば表示だけ)
-#   どれも最後に talks/index.html などを作り直す．talks の commit と push は手で．
+#   どれも最後に公開側の頁を作り直す (Hugo のサイトは hugo で docs/，旧形式は build-index.py)．talks の commit と push は手で．
 #   並列 (-j) では動かさない．
 #
-# 講義 (lectures．2026-12-07): PUB_ROOT に hugo.toml があれば Hugo のサイトとして扱う (PUB_SITE=hugo)．
-#   主題 (講義) を static/<PUB_ID>/ に写し，PUB_CONTENT (既定 ../publish/content) の記事 (md) を content/<PUB_ID>/ に写して，hugo で docs/ を組む．
-#   版は無い (make publish だけ)．検査は PUB_CHECK (公開側の tools/check.py，無ければ talks のもの) に公開側の check.yml を渡す．
+# Hugo のサイト (2026-12-07): PUB_ROOT に hugo.toml があれば Hugo のサイトとして扱う (PUB_SITE=hugo．talks と lectures)．
+#   主題 (講演・講義) と版を static/<PUB_ID>/ (と static/<PUB_ID>/<版>/) に写し，最後に hugo で docs/ を組む (build-index.py の代わり)．
+#   講義 (lectures) は PUB_CONTENT (既定 ../publish/content) の記事 (md) も content/<PUB_ID>/ に写す．
+#   hugo.toml に editions = false のサイト (lectures) には版は無い (make publish だけ)．検査は PUB_CHECK (公開側の tools/check.py，無ければ talks のもの) に公開側の check.yml を渡す．
 #   PUB_FILES は meta.yml から作れる (講義の course/Makefile で．export.mk の後．oxq-lecture-files.py は PyYAML を使うので uv で動かす):
 #     PUB_ID    := statistical-data-analysis1
 #     PUB_ROOT  := $(OXQ)/../lectures
@@ -91,9 +92,12 @@ PUB_RUN     = $(UV) run --quiet --script
 
 PUB_T_DIR   = $(PUB_STAGE)/topic/$(PUB_ID)
 PUB_T_NOTES = $(PUB_STAGE)/topic/$(PUB_ID).notes.txt
-# 公開側の形: hugo.toml があれば Hugo のサイト (lectures．static/<ID>/ に写して hugo で頁を組む)，無ければ talks (build-index.py)．2026-12-07
+# 公開側の形: hugo.toml があれば Hugo のサイト (talks・lectures．static/<ID>/ に写して hugo で頁を組む)，無ければ旧形式 (build-index.py)．2026-12-07
 PUB_SITE   ?= $(if $(wildcard $(PUB_ROOT)/hugo.toml),hugo,index)
-PUB_T_DEST  = $(PUB_ROOT)/$(if $(filter hugo,$(PUB_SITE)),static/)$(PUB_ID)
+PUB_SDIR    = $(PUB_ROOT)/$(if $(filter hugo,$(PUB_SITE)),static/)
+PUB_T_DEST  = $(PUB_SDIR)$(PUB_ID)
+# 版の無いサイト (lectures): hugo.toml の [params] に editions = false
+PUB_NO_EDITIONS ?= $(if $(filter hugo,$(PUB_SITE)),$(shell grep -Eqs '^[[:space:]]*editions[[:space:]]*=[[:space:]]*false' $(PUB_ROOT)/hugo.toml && echo yes))
 # 検査: 公開側の tools/check.py (無ければ talks のもの．lectures は今は talks の check.py を使う)．公開側に check.yml があれば --config で渡す
 PUB_CHECK      ?= $(firstword $(wildcard $(PUB_ROOT)/tools/check.py) $(OXQ)/../talks/tools/check.py)
 PUB_CHECK_OPTS ?= $(if $(wildcard $(PUB_ROOT)/check.yml),--config $(PUB_ROOT)/check.yml)
@@ -111,7 +115,7 @@ PUB_T_SRCS  = $(foreach p,$(PUB_T_PAIRS),$(word 1,$(subst =, ,$(p))))
 
 PUB_E_DIR   = $(PUB_STAGE)/edition/$(PUB_ID)/$(PUB_EDITION)
 PUB_E_NOTES = $(PUB_STAGE)/edition/$(PUB_ID)/$(PUB_EDITION).notes.txt
-PUB_E_DEST  = $(PUB_ROOT)/$(PUB_ID)/$(PUB_EDITION)
+PUB_E_DEST  = $(PUB_SDIR)$(PUB_ID)/$(PUB_EDITION)
 PUB_E_SRCS  = $(foreach p,$(PUB_E_PAIRS),$(word 1,$(subst =, ,$(p))))
 
 # rsync: 主題の部分では版のフォルダと作られる頁を消さない．版では作られる頁だけを残す
@@ -155,7 +159,7 @@ publish-guard:
 	@test -f "$(PUB_META)" || { echo "publish.mk: $(PUB_META) が無い (書き方は $(PUB_ROOT)/PUBLISHING.md)" >&2; exit 1; }
 
 publish-edition-guard: publish-guard
-	@test "$(PUB_SITE)" != hugo || { echo "publish.mk: $(PUB_ROOT) は Hugo のサイト (講義．いつも最新で版は無い)．make publish だけを使う" >&2; exit 1; }
+	@test -z "$(PUB_NO_EDITIONS)" || { echo "publish.mk: $(PUB_ROOT) は版の無いサイト (講義．いつも最新で版は無い．hugo.toml の editions = false)．make publish だけを使う" >&2; exit 1; }
 	@echo "$(PUB_EDITION)" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z])?$$' || { echo "publish.mk: PUB_EDITION ('$(PUB_EDITION)') は YYYY-MM-DD か YYYY-MM-DD-b" >&2; exit 1; }
 	@test -n "$(strip $(PUB_EDITION_FILES))" || { echo "publish.mk: PUB_EDITION_FILES が空" >&2; exit 1; }
 	@test -f "$(PUB_T_DEST)/meta.yml" || { echo "publish.mk: $(PUB_T_DEST)/ に主題がまだ無い．先に make publish (または make publish-all)" >&2; exit 1; }
