@@ -5,6 +5,7 @@ title = "講演資料"   # talks の site.yml と同じ (試験で build-index.p
 theme = "oxq-pages"
 themesDir = "../../../hugo/themes"   # ox-quarto/hugo/themes (talks と lectures で共通．2026-12-06)
 publishDir = "docs"
+cleanDestinationDir = true
 disablePathToLower = true
 disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
 

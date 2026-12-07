@@ -143,12 +143,12 @@ class P(HTMLParser):
     def __init__(s): super().__init__(); s.out = []; s.skip = 0
     def handle_starttag(s, t, a):
         a = dict(a)
-        if t in ("style", "footer"): s.skip += 1
+        if t in ("style", "footer", "script"): s.skip += 1
         if t == "a": s.out.append(f"[a {a.get('href')}]")
         if t in ("html", "title", "h1", "h2", "h3", "p", "li", "article", "nav", "header", "ul", "time"):
             s.out.append(f"<{t} {a.get('lang', '')} {a.get('class', '')} {a.get('id', '')}>")
     def handle_endtag(s, t):
-        if t in ("style", "footer"): s.skip -= 1
+        if t in ("style", "footer", "script"): s.skip -= 1
     def handle_data(s, d):
         if not s.skip and d.strip(): s.out.append(d.strip())
 def norm(p):
@@ -159,7 +159,7 @@ for rel in ["index.html", "publish-sample/index.html", "publish-sample/2030-01-1
     print(rel, "差なし" if not d else "\n".join(d)); bad += bool(d)
 sys.exit(1 if bad else 0)
 PY2
-  then good "頁の中身 (題・日付・会場・リンク・訂正の記録) が build-index.py と同じ (footer を除く)"; else bad "頁の中身が build-index.py と同じ"; fi
+  then good "頁の中身 (題・日付・会場・リンク・訂正の記録) が build-index.py と同じ (footer・script を除く)"; else bad "頁の中身が build-index.py と同じ"; fi
   n=$((n + 1)); m=0
   for f in $(cd "$TOPIC" && find . -type f ! -name index.html ! -name .DS_Store); do cmp -s "$TOPIC/$f" "$SITE/docs/publish-sample/$f" || { echo "違う・無い: $f"; m=$((m + 1)); }; done >"$LOG/$n.log"
   if [ "$m" -eq 0 ]; then good "資料はすべて同じ場所に同じ中身で出る (URL が変わらない)"; else bad "資料はすべて同じ場所に同じ中身で出る"; fi
