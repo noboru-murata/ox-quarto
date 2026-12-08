@@ -280,6 +280,17 @@ else
   say "  (hugo が無いので飛ばす)"
 fi
 
+say "-- 拡張版の作業場 (talk.mk の make ext-init．talks/PUBLISHING.md の 11)"
+X="$WORK/extt"; rm -rf "$X"; mkdir -p "$X/talk/figs" "$X/publish"
+printf 'talk/_publish/\ntalk/*.qmd\n' > "$X/.gitignore"; : > "$X/publish/meta.yml"
+ln -s "$OXQ/_quarto" "$X/talk/_quarto"; ln -s "$OXQ/_extensions" "$X/talk/_extensions"
+printf 'PUB_ID := t-topic\ninclude _quarto/mk/talk.mk\n' > "$X/talk/Makefile"
+n=$((n + 1)); if (cd "$X/talk" && make --no-print-directory ext-init) >"$LOG/$n.log" 2>&1; then good "make ext-init"; else bad "make ext-init"; fi
+is "  ext/ に Makefile (PUB_ID t-topic-ext，meta-ext.yml)・リンク (figs は talk/figs)，meta-ext.yml の雛形 (kind: intro，related)，.gitignore に ext/" sh -c "grep -q '^PUB_ID    := t-topic-ext' '$X/ext/Makefile' && test -L '$X/ext/_quarto' -a -L '$X/ext/figs' && test \"\$(readlink '$X/ext/figs')\" = ../talk/figs && grep -q '^kind: intro' '$X/publish/meta-ext.yml' && grep -q '^related: t-topic' '$X/publish/meta-ext.yml' && grep -q '^ext/_publish/' '$X/.gitignore'"
+: > "$X/ext/slide.org"
+n=$((n + 1)); if (cd "$X/ext" && make --no-print-directory -n publish-check) >"$LOG/$n.log" 2>&1 && grep -q 't-topic-ext' "$LOG/$n.log"; then good "  ext/ の make publish は主題 t-topic-ext に"; else bad "  ext/ の make publish は主題 t-topic-ext に"; fi
+n=$((n + 1)); if (cd "$X/talk" && make --no-print-directory ext-init) >"$LOG/$n.log" 2>&1; then bad "  二度目は止まる (通った)"; elif grep -q '既にある' "$LOG/$n.log"; then good "  二度目は止まる (作り直さない)"; else bad "  二度目は止まる"; fi
+
 say "-- 版の頁の QR コード (make publish-qr)"
 U1=https://noboru-murata.github.io/talks/publish-sample/2030-01-15/
 ok "公開側が無くても作れる" 2030-01-10 publish-qr PUB_ROOT=/nonexistent

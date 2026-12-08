@@ -24,6 +24,8 @@
 #   make snapshot-full    同じく重い版 (SNAP_FULL: PDF も)
 #   make open-slide / open-notes / open-handout / open-companion   できたものを開く
 #   make clean            生成物を消す
+#   make ext-init         拡張版 (研究紹介) の作業場 ../ext/ を作る (Makefile・リンク・../publish/meta-ext.yml の雛形．talks/PUBLISHING.md の 11)．
+#                         主題の id は EXT_ID (既定 $(PUB_ID)-ext)．ext/ では slide.org・companion.org を講演と同じ名前で書き，make / make publish
 #   (公開は publish.mk: make publish / publish-edition / publish-all / publish-qr / publish-draft …)
 #   (前からの名前 talk / talk-notes / talk-handout も同じものを作る)
 #
@@ -72,6 +74,7 @@ DIST_HTML := $(addprefix $(DIST_DIR)/,$(addsuffix .html,$(DECKS)))
 PUB_DIST     := $(addsuffix .html,$(DECKS))
 PUB_DIST_DIR := $(DIST_DIR)
 
+.PHONY: ext-init
 .PHONY: all help qmd slide slide-notes companion alts bib talk talk-notes \
         open-slide open-notes open-handout open-companion snapshot snapshot-full clean dist
 .DELETE_ON_ERROR:
@@ -97,6 +100,7 @@ help:
 	@echo "make publish-qr     版の頁の QR コード ($(PUB_QR))"
 	@echo "make publish / publish-edition / publish-all   talks への公開 (主題 $(PUB_ID)．版 $(PUB_EDITION))．talks の commit / push は手で"
 	@echo "make publish-draft DRAFT=<名前>   議論用の写しを暗号化して drafts に (合言葉は make draft-pass)"
+	@echo "make ext-init       拡張版 (研究紹介 $(EXT_ID)) の作業場 $(EXT_DIR)/ を作る (talks/PUBLISHING.md の 11)"
 	@echo "変数: EMACS=$(EMACS) QUARTO=$(QUARTO) OXQ=$(OXQ)"
 
 qmd: $(addsuffix .qmd,$(DECKS)) $(if $(REPORT),$(REPORT).qmd)
@@ -175,3 +179,62 @@ clean:
 
 ## 公開 (talks / drafts) ----------------------------------------------------
 include $(TALK_MK)publish.mk
+
+## 拡張版 (研究紹介) の作業場 (2026-12-08．talks/PUBLISHING.md の 11) -----------
+# 講演のフォルダの talk/ と並べて ext/ を作る．ext/ では講演と同じ名前 (slide.org，companion.org) で書き，
+# PUB_ID が EXT_ID，公開の情報が ../publish/meta-ext.yml の別の主題 (kind: intro，related: 講演の PUB_ID)．版は無い．
+# talk/ と同じ深さなので ../demo/ などの参照はそのまま使える．figs は talk/figs を共有 (リンク)．
+EXT_DIR ?= ../ext
+EXT_ID  ?= $(PUB_ID)-ext
+ext-init:
+	@test -n "$(PUB_ID)" || { echo "talk.mk: PUB_ID が空 (講演の talk/ で実行する)" >&2; exit 1; }
+	@echo "$(EXT_ID)" | grep -Eq '^[a-z0-9][a-z0-9-]*$$' || { echo "talk.mk: EXT_ID ('$(EXT_ID)') は英小文字・数字・ハイフン" >&2; exit 1; }
+	@test ! -e "$(EXT_DIR)/Makefile" || { echo "talk.mk: $(EXT_DIR)/Makefile が既にある (作り直さない)" >&2; exit 1; }
+	@test "$(notdir $(CURDIR))" != "$(notdir $(EXT_DIR))" || { echo "talk.mk: ext/ の中では使わない (講演の talk/ で実行する)" >&2; exit 1; }
+	mkdir -p $(EXT_DIR)
+	@for l in _quarto _extensions; do \
+	  if [ -L "$$l" ] && [ ! -e "$(EXT_DIR)/$$l" ]; then ln -s "$$(readlink $$l)" "$(EXT_DIR)/$$l"; echo "  $(EXT_DIR)/$$l -> $$(readlink $$l)"; fi; done
+	@if [ -d figs ] && [ ! -e "$(EXT_DIR)/figs" ]; then ln -s ../$(notdir $(CURDIR))/figs "$(EXT_DIR)/figs"; echo "  $(EXT_DIR)/figs -> ../$(notdir $(CURDIR))/figs (講演と共有)"; fi
+	@{ \
+	  echo "# ext/Makefile — 拡張版 (研究紹介 $(EXT_ID)) の書き出しと公開 (talks/PUBLISHING.md の 11．talk.mk の make ext-init が作った)"; \
+	  echo "#"; \
+	  echo "# 講演 ($(PUB_ID)) の後の加筆はここ．../$(notdir $(CURDIR))/ は当日の版の原本なので触らない．"; \
+	  echo "# 名前は講演と同じ: slide.org (スライド)，companion.org (解説．Tufte なら #+SETUPFILE: _quarto/org/handout-latex.org)．"; \
+	  echo "#   make / make slide-handout / make companion / make bib / make snapshot   講演と同じ"; \
+	  echo "#   make publish   talks の static/$(EXT_ID)/ に写す (版は無い．公開の情報は ../publish/meta-ext.yml)"; \
+	  echo "TALK      := slide"; \
+	  echo "REPORT    := \$$(if \$$(wildcard companion.org),companion,)"; \
+	  echo "PUB_ID    := $(EXT_ID)"; \
+	  echo "PUB_META  := ../publish/meta-ext.yml"; \
+	  echo "# スライドの配付版・配布用 PDF・解説．デモを使うなら ../demo/x.html=demo/x.html を足す (講演と同じ並び)"; \
+	  echo "PUB_FILES := \$$(TALK).html=talk/\$$(PUB_ID).html \\"; \
+	  echo "             \$$(TALK)-handout.pdf=talk/\$$(PUB_ID)-handout.pdf \\"; \
+	  echo "             \$$(if \$$(REPORT),\$$(REPORT).html=report/\$$(PUB_ID)-companion.html \$$(REPORT).pdf=report/\$$(PUB_ID)-companion.pdf)"; \
+	  echo "include _quarto/mk/talk.mk"; \
+	} > $(EXT_DIR)/Makefile
+	@echo "  $(EXT_DIR)/Makefile"
+	@if [ ! -e "$(dir $(PUB_META))meta-ext.yml" ]; then { \
+	  echo "# 研究紹介 (拡張版) の公開の情報 (talks/PUBLISHING.md の 11)．ext/ の make publish が読む"; \
+	  echo "title: (拡張版の題)"; \
+	  echo "subtitle: (副題)"; \
+	  echo "kind: intro"; \
+	  echo "related: $(PUB_ID)"; \
+	  echo "lang: ja"; \
+	  echo "authors:"; \
+	  echo "  - name: 村田 昇"; \
+	  echo "abstract: >"; \
+	  echo "  (一覧と頁に出す 2〜3 行の紹介)"; \
+	  echo "license: CC-BY-NC-4.0"; \
+	  echo "publish:"; \
+	  echo "  notes: false"; \
+	  echo "  figures_cleared: false   # 他人の図の引用を確かめてから true"; \
+	  echo "items:"; \
+	  echo "  - {kind: slides,     path: talk/$(EXT_ID).html,           label: スライド}"; \
+	  echo "  - {kind: handout,    path: talk/$(EXT_ID)-handout.pdf,    label: 配布用 PDF}"; \
+	  echo "  - {kind: report,     path: report/$(EXT_ID)-companion.html, label: 解説}"; \
+	  echo "  - {kind: report-pdf, path: report/$(EXT_ID)-companion.pdf,  label: 解説 (PDF)}"; \
+	} > "$(dir $(PUB_META))meta-ext.yml"; echo "  $(dir $(PUB_META))meta-ext.yml (雛形)"; fi
+	@if [ -f ../.gitignore ] && ! grep -q '^ext/' ../.gitignore; then \
+	  { echo "# 拡張版 (ext/．talk.mk の make ext-init が足した)"; grep '^$(notdir $(CURDIR))/' ../.gitignore | sed 's|^$(notdir $(CURDIR))/|ext/|'; } >> ../.gitignore; \
+	  echo "  ../.gitignore に ext/ の生成物を足した"; fi
+	@echo "== $(EXT_DIR)/ を作った．slide.org (と companion.org) を書き，make → make publish．talk/ の当日の原本は触らない"
