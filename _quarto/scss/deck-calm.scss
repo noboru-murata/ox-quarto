@@ -1,0 +1,35 @@
+/*-- scss:defaults --*/
+
+// =============================================================================
+// deck-calm — callout の色を落ち着かせる (くすんだ役割の色と淡い地．2026-12-09)
+//
+//   #+QUARTO_DECK: calm          (lavender で使うときの既定にする．ほかの palette にも重ねられる)
+//
+// 1 枚に役割の違う callout を並べると，役割の色相のパステル (talk-base の彩度 60%) が
+// 4〜5 色はっきり出て騒がしく見える．役割の色そのものを藤色に寄せて彩度を落とし
+// (灰みの紫・セージ・黄土・くすんだ薔薇・スレート)，地も淡くする．役割の区別は残す
+// (色相は 40° 以上離れる: 264°，153°，37°，343°，212°)．
+// コントラスト (WCAG): 題の色と淡い地で 5.1〜7.0:1，本文と淡い地で 14:1 以上．
+// 講演 (talk-base) は彩度と明度の変数で，講義 (oer-revealjs のまま) は地の色の変数で効く．
+// 後に足される deck の defaults が先に効くので，palette の色より先に入る．
+// 2026-12-09 に lavender の講演で 4 案 (淡く / 地を一色に / くすんだ役割色 / 2 系統) を比べて選んだ．
+// =============================================================================
+
+$callout-color-note:      #5B4878 !default;   // 灰みの紫
+$callout-color-tip:       #4A6E5E !default;   // セージ
+$callout-color-warning:   #7E6337 !default;   // 黄土
+$callout-color-important: #8E4459 !default;   // くすんだ薔薇
+$callout-color-caution:   #47617E !default;   // スレート
+
+// 講義 (oer-revealjs) の地: 上の色の色相で彩度 22%・明度 95%
+$callout-bg-note:      #F2EFF5 !default;
+$callout-bg-tip:       #EFF5F3 !default;
+$callout-bg-warning:   #F5F3EF !default;
+$callout-bg-important: #F5EFF1 !default;
+$callout-bg-caution:   #EFF2F5 !default;
+
+// 講演 (talk-base) の地: 役割の色相のパステルの彩度と明度
+$talk-callout-pastel-s: 22% !default;
+$talk-callout-pastel-l: 95% !default;
+
+/*-- scss:rules --*/

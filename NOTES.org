@@ -862,6 +862,14 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   make -n slide-handout は ~--html _dist/slide.html~，publish-edition-stage は ~_dist/slide.html=talk/x.html~，snapshot は ~_dist/slide.html~．
   VM で samples/publish/test.sh が 149/149 (雛形の試験: slide-handout は _dist/ から，make dist，make slide の live.yaml を足した．スナップショットの試験は _dist/slide.html を置く)．
 
+** deck-calm: callout を落ち着かせる (2026-12-09)
+- ユーザーの相談: lavender の講演で 1 枚に役割の違う callout を並べると色がうるさい．talk-base の地は役割の色相のパステル (彩度 60%) なので 4〜5 色が立つ．
+- 4 案 (A 淡く (彩度 28%)，B 地を一色にして左に細い帯，C くすんだ役割色，D 藤と薔薇の 2 系統) を同じ頁で組んで比べ，C を deck で足すことにした (ユーザー)．
+- ~_quarto/scss/deck-calm.scss~ (~#+QUARTO_DECK: calm~): 役割の色を藤色に寄せて彩度を落とす (灰みの紫 #5B4878，セージ #4A6E5E，黄土 #7E6337，
+  くすんだ薔薇 #8E4459，スレート #47617E．色相は 40° 以上離れる)．講演は ~$talk-callout-pastel-s: 22%~，~-l: 95%~，講義は ~$callout-bg-*~ (同じ色相で彩度 22%・明度 95%)．
+  題の色と地で 5.1〜7.0:1，本文と地で 14:1 以上．palette によらず重ねられる．lavender の講演は calm を既定に使う (to-talks で依頼．palette-lavender.scss の注釈にも)．
+- 確かめ (クラウド): talk の theme に deck-calm を足した頁が比べた C と画素まで同じ．講義の見た目 (talk-base なし) でも落ち着いた色になる．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

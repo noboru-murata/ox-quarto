@@ -19,6 +19,9 @@
 // accent 6.3:1, quiet text 7.0:1. Dark slides, when wanted, take {background-color="#2E273A"}
 // (the amethyst aubergine); every text colour on it 7.8:1 or more.
 //
+// Callouts: with several roles on one slide the role pastels can look busy; talks in
+// lavender add #+QUARTO_DECK: calm (deck-calm.scss: dusty role colours, paler fills. 2026-12-09).
+//
 // oer-revealjs's $title-veil helps a photo background. Do not refer to
 // oer-revealjs's variables here (Quarto reads this first).
 // =============================================================================
