@@ -870,6 +870,12 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   題の色と地で 5.1〜7.0:1，本文と地で 14:1 以上．palette によらず重ねられる．lavender の講演は calm を既定に使う (to-talks で依頼．palette-lavender.scss の注釈にも)．
 - 確かめ (クラウド): talk の theme に deck-calm を足した頁が比べた C と画素まで同じ．講義の見た目 (talk-base なし) でも落ち着いた色になる．
 
+** 長い梗概を縦にスクロール (2026-12-10)
+- ユーザーの相談: 2 枚目の梗概 ({.overview}) は節が多い・summary が長いと頁に収まらない．
+- section-toc.lua が梗概の div に ~.scroll-y~ を足し (oer-revealjs の縦のスクロールの箱．つまみの見た目もそれ)，section-toc.scss の
+  ~$overview-max-height~ (600px．講演の頁は 700px で梗概は見出しなし) で頭打ちを上げた．収まるときは何も変わらない (右に 0.6em の余白だけ)．
+- 確かめ (クラウド): 節 11 個・2 行の summary で高さ 600px (中身 1751px) の箱になり，overflow-y: auto．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

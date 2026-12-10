@@ -47,7 +47,8 @@ function Pandoc(doc)
       end
       table.insert(items, { pandoc.Plain(inl) })
     end
-    return pandoc.Div({ pandoc.BulletList(items) }, pandoc.Attr("", { "section-overview" }))
+    -- 長い梗概は頁に収まるよう縦のスクロールの箱 (.scroll-y) にする．高さの頭打ちは section-toc.scss の $overview-max-height (2026-12-10)
+    return pandoc.Div({ pandoc.BulletList(items) }, pandoc.Attr("", { "section-overview", "scroll-y" }))
   end
 
   local out = {}

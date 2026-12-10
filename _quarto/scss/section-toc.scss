@@ -5,6 +5,7 @@ $toc-font-size:      1.25em !default;  // 節扉の一覧
 $toc-other-opacity:  0.35 !default;     // 当該節以外の薄さ
 $overview-font-size: 1.15em !default; // 梗概スライドの一覧
 $overview-summary-size: 0.75em !default;
+$overview-max-height:  600px !default;  // 梗概の高さの頭打ち (超えたら縦にスクロール．頁の高さ 700px の講演で見出しなし)
 $toc-item-gap:       0.6em !default;   // 一覧の行間 (項目の上下の余白)
 
 /*-- scss:rules --*/
@@ -28,6 +29,12 @@ $toc-item-gap:       0.6em !default;   // 一覧の行間 (項目の上下の余
   ul { margin-left: 0.6em; }
   li { margin: $toc-item-gap 0; line-height: 1.3; }
   .toc-summary { font-size: $overview-summary-size; opacity: 0.7; }
+}
+// 節が多い・summary が長いときは縦にスクロール (lua が .scroll-y を付ける．収まるときは何も出ない)．
+// .scroll-y の既定の頭打ち (27.5ex) より高くし，右端のスクロールバーの分だけ余白を足す
+.reveal .slides section .section-overview.scroll-y {
+  max-height: $overview-max-height;
+  padding-right: 0.6em;
 }
 
 // 見出しを隠す (梗概・節扉には lua が自動で付ける．他のスライドにも ## 見出し {.notitle} で使える)．
