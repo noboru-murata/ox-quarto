@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="oxq-pages (Hugo)">
+{{ with $w.topic }}{{ if not .listed }}<meta name="robots" content="noindex, nofollow">{{ end }}{{ end }}
 <title>{{ block "title" . }}{{ site.Title }}{{ end }}</title>
 <style>{{ (resources.Get "css/main.css").Content | safeCSS }}</style>
 <script>try{var t=localStorage.getItem("colorscheme")||localStorage.getItem("oxq-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>

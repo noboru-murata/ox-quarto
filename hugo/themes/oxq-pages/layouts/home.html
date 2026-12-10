@@ -5,7 +5,7 @@
 <header><h1>{{ site.Title }}</h1>
 {{ with .Content }}{{ . }}{{ else }}{{ with site.Params.description }}<p>{{ . }}</p>{{ end }}{{ end }}
 </header>
-{{ $all := partial "topics" . -}}
+{{ $all := where (partial "topics" .) "listed" true -}}
 {{ $topics := where $all "kind" "talk" -}}
 {{- /* 講義 (lectures．2026-12-06，12-07 に形を変えた): 1 つの講義を横長のパネル 1 つに．左に題 (講義の頁へのリンク) と回数・更新日，
      右の決まった幅の欄 (縦にそろう) にボタン (講義の meta.yml の books の講義ノート)．

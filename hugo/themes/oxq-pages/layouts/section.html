@@ -15,7 +15,7 @@
 {{ with .Params.subtitle | default $m.subtitle }}<p>{{ . }}</p>{{ end }}
 </header>
 {{ with .Content }}<div class="abs">{{ . }}</div>{{ else }}{{ with $m.abstract }}<p class="abs">{{ trim . " \n" }}</p>{{ end }}{{ end }}
-{{ $all := partial "topics" . -}}
+{{ $all := where (partial "topics" .) "listed" true -}}
 {{ if in (slice "intro" "paper") $t.kind -}}
 {{- /* 研究紹介・論文解説 (2026-12-07): 資料，もとの講演，論文．版は作らない (あれば下に出す) */ -}}
 <h2 class="sec">資料</h2>

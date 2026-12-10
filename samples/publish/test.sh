@@ -274,6 +274,13 @@ if [ -n "$HUGO" ]; then
   (cd "$HT" && "$HUGO" --quiet) >/dev/null 2>&1
   is "  一覧: 上に「学外での講演」，下に「研究紹介・論文解説」(札・もとの講演・論文)，講演に「拡張版」のボタン" sh -c "grep -q '学外での講演</h2>' '$HT/docs/index.html' && grep -q '研究紹介・論文解説</h2>' '$HT/docs/index.html' && grep -q 'href=\"https://doi.org/10.0000/xyz\">論文' '$HT/docs/index.html' && grep -q 'href=\"publish-sample/\">もとの講演' '$HT/docs/index.html' && grep -q 'href=\"intro-sample/\">拡張版' '$HT/docs/index.html'"
   is "  研究紹介の頁 (資料ともとの講演．講演の版の見出しは無い)，講演の主題と版の頁から拡張版へ" sh -c "grep -q 'href=\"../publish-sample/\">もとの講演' '$HT/docs/intro-sample/index.html' && ! grep -q '>講演</h2>' '$HT/docs/intro-sample/index.html' && grep -q 'href=\"../intro-sample/\">' '$HT/docs/publish-sample/index.html' && grep -q '拡張版は <a href=\"../../intro-sample/\">' '$HT/docs/publish-sample/2030-01-15/index.html'"
+  # 一覧に載せない主題 (listed: false．2026-12-10)
+  U="$HT/static/unlisted-sample"; mkdir -p "$U/talk"; cp "$I/talk/intro.html" "$U/talk/u.html"
+  printf 'id: unlisted-sample\ntitle: 一覧に載せない講演\nlisted: false\nkind: intro\nrelated: publish-sample\nlicense: CC-BY-NC-4.0\nupdated: 2030-02-03\npublish: {notes: false, figures_cleared: true}\nitems:\n  - {kind: slides, path: talk/u.html, label: スライド}\n' > "$U/meta.yml"
+  (cd "$HT" && "$HUGO" --quiet) >/dev/null 2>&1
+  is "  listed: false の主題は一覧にも拡張版の案内にも出ず，頁と資料はある (noindex)" sh -c "! grep -q 'unlisted-sample' '$HT/docs/index.html' '$HT/docs/publish-sample/index.html' '$HT/docs/publish-sample/2030-01-15/index.html' && grep -q 'noindex' '$HT/docs/unlisted-sample/index.html' && test -f '$HT/docs/unlisted-sample/talk/u.html' && ! grep -q 'noindex' '$HT/docs/intro-sample/index.html'"
+  n=$((n + 1)); if (cd "$HT" && uv run --quiet --script tools/check.py static/unlisted-sample) >"$LOG/$n.log" 2>&1; then good "  listed: false の主題も check.py を通る"; else bad "  listed: false の主題も check.py を通る"; fi
+  rm -rf "$U"
   printf 'paper: {cite: x}\n' >> "$P/meta.yml"; sed -i.bak 's/^kind: paper/kind: papers/' "$P/meta.yml"
   n=$((n + 1)); if (cd "$HT" && uv run --quiet --script tools/check.py static/paper-sample) >"$LOG/$n.log" 2>&1; then bad "  kind の誤りで止まる (通った)"; elif grep -q 'kind (papers)' "$LOG/$n.log"; then good "  kind の誤りで止まる"; else bad "  kind の誤りで止まる"; fi
 else
