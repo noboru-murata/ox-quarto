@@ -884,6 +884,18 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   ~$(OPEN)~ で ~http://localhost:$(SERVE_PORT)/talk/$(SERVE_FILE)~ を開く (既定 8000，slide.html)．公開の先と同じ http での表示になる．Ctrl-C で止める．
 - 確かめ (VM): condensation で make serve (OPEN=true) を立て，talk/slide.html と demo/cell.html?bare が 200．
 
+** 節扉の一覧を節の数で縮める，iframe の :fill "rest" (2026-12-22)
+- 講演の案件から ISSUES 2 件．(1) 節扉の一覧 (1.25em．1 節あたり約 72px) は 10 節で下端が約 720px，12 節で 886px (クラウドでも 886px を再現)．
+  (2) :fill "tall" の iframe は $fig-full-height 固定なので，見出しの下に文があると頁の外に出る．
+- (1) section-toc.lua が一覧の div に ~style="--toc-n: 節の数"~ と ~.scroll-y~．section-toc.scss で
+  ~font-size: clamp($toc-min-font-size, $toc-font-size × $toc-fit-items / var(--toc-n), $toc-font-size)~ (既定 8 節，0.8em)，~$toc-max-height~ 600px で頭打ち．
+  12 節で下端 591px (文字 0.83em)．8 節までは今までどおり．
+- (2) iframe.lua に ~fill="rest"~ (~.iframe-rest~)．iframe.scss: ~section:has(> .iframe-wrap.iframe-rest)~ の頁だけ top: 0・高さいっぱい，
+  見えている頁 (~.present~ と print-pdf) だけ縦の flex にして箱に残りを渡す (~flex: 1 1 auto~，iframe は height 100%)．
+  下に ~$iframe-rest-gap~ (3.2em) 空けて右下の頁番号と矢印にかからないようにした (1.6em では上向きの矢印に重なった)．頁の直下に書く (div の中は不可)．
+  見出し＋4 行の箇条書きの頁で iframe は 299〜601px (頁 698px)．tall はそのまま (同じ頁で 787px まで出る)．
+- ついでに気づいたこと (直していない): 講演の節扉で現在の節の行に，talk-base の四角の目印と section-toc の ▸ が重なって出る (前から)．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

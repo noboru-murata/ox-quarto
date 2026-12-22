@@ -4,6 +4,8 @@ $iframe-border-color: rgba(0, 0, 0, .2) !default;
 $iframe-print-note: "デモ．スライドの html を開くと動かせる" !default;   // 代替テキストが無いときの文
 $iframe-print-bg:   rgba(0, 0, 0, .04) !default;
 $iframe-print-rule: rgba(0, 0, 0, .25) !default;
+// fill="rest" の iframe の下に空ける高さ (右下の頁番号と矢印の帯にかからないように)
+$iframe-rest-gap:   3.2em !default;
 
 /*-- scss:rules --*/
 // ---- iframe (iframe.lua が生成する .iframe-wrap) ----
@@ -47,6 +49,29 @@ $iframe-print-rule: rgba(0, 0, 0, .25) !default;
 }
 .reveal .slides section .iframe-wrap.iframe-tall iframe {
   height: $fig-full-height;     // {.fig-tall} の図と同じ (35ex，約 600px)
+}
+
+// fill="rest": 見出しと前の文の下の，頁の残りの高さいっぱい (2026-12-22)．
+// center: true の reveal はスライドの top を中身の高さから決めるので，この頁だけ上端に揃えて高さを頁いっぱいにし
+// (inline の top に勝つため !important)，縦の flex にして iframe の箱に残りを渡す．
+// 頁の直下の箱だけを見る (縦の節の外側の section が :has で合わないように)．flex にするのは見えている頁だけ
+// (reveal はほかの頁を display: none にする．oer-revealjs の slide-flex と同じ選び方)．
+.reveal .slides section:has(> .iframe-wrap.iframe-rest) {
+  top: 0 !important;
+  height: 100%;
+}
+.reveal .slides > section.present:has(> .iframe-wrap.iframe-rest),
+.reveal .slides > section > section.present:has(> .iframe-wrap.iframe-rest),
+html.print-pdf .reveal .slides section:has(> .iframe-wrap.iframe-rest) {
+  display: flex !important;            // reveal.css の display: block !important に勝つ
+  flex-direction: column;
+  box-sizing: border-box;
+  > * { min-height: 0; }
+  > .iframe-wrap.iframe-rest {
+    flex: 1 1 auto;
+    margin-bottom: $iframe-rest-gap;
+    iframe { height: 100%; max-height: none; }
+  }
 }
 
 // fill="canvas": キャンバス (1050×700) 全体を覆う．

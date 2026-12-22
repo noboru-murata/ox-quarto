@@ -16,6 +16,8 @@
                               (DOM には残るのでメニューには出る)．中のページは
                               1050×700 の窓として描かれ，スライドと一緒に拡大縮小される
                     "tall"    見出しの下に $fig-full-height (35ex，約 600px) の高さで
+                    "rest"    見出しと前の文 (箇条書きなど) の下の，頁の残りの高さいっぱい (2026-12-22)．
+                              その頁だけ上端に揃えて縦の flex にする (iframe.scss)．div などに入れず頁の直下に書く
        title      iframe の title (アクセシビリティ用)。省略時は "embedded page"
                   org の :title はこの属性になる (callout 以外の特殊ブロックでは
                   :title は見出しではなく属性．ox-quarto-ext-block.el)
@@ -139,8 +141,10 @@ function Div(el)
       wrap, width, height = wrap .. " iframe-canvas", "100%", "100%"
     elseif fill == "tall" then
       wrap, width, height = wrap .. " iframe-tall", "100%", nil  -- 高さは CSS
+    elseif fill == "rest" then
+      wrap, width, height = wrap .. " iframe-rest", "100%", nil  -- 高さは CSS (頁の残り)
     elseif fill then
-      io.stderr:write("iframe.lua: unknown fill \"" .. fill .. "\" (canvas | tall)\n")
+      io.stderr:write("iframe.lua: unknown fill \"" .. fill .. "\" (canvas | tall | rest)\n")
     elseif height then
       wrap = wrap .. " iframe-sized"                -- 明示した高さは頭打ちにしない
     else

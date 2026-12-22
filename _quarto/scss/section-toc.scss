@@ -7,13 +7,22 @@ $overview-font-size: 1.15em !default; // 梗概スライドの一覧
 $overview-summary-size: 0.75em !default;
 $overview-max-height:  600px !default;  // 梗概の高さの頭打ち (超えたら縦にスクロール．頁の高さ 700px の講演で見出しなし)
 $toc-item-gap:       0.6em !default;   // 一覧の行間 (項目の上下の余白)
+// 節扉の一覧が頁に収まるように (2026-12-22): 節がこの数を超えたら文字を $toc-font-size × $toc-fit-items / 節の数 に縮める．
+// 1050×700 の講演で 1.25em の一覧は 1 節あたり約 72px なので，8 節 (約 580px) まではそのまま．下限は $toc-min-font-size で，
+// それでも収まらなければ $toc-max-height で縦にスクロール．
+$toc-fit-items:      8 !default;
+$toc-min-font-size:  0.8em !default;
+$toc-max-height:     600px !default;
 
 /*-- scss:rules --*/
 .reveal .slides section .section-toc {
   margin-top: 0;
   font-size: $toc-font-size;
+  // 節の数 (lua の --toc-n) が $toc-fit-items を超えたら比例して縮める
+  font-size: clamp(#{$toc-min-font-size}, calc(#{$toc-font-size} * #{$toc-fit-items} / var(--toc-n, 1)), #{$toc-font-size});
   text-align: left;
   display: inline-block;          // 一覧の幅に合わせて中央に置く
+  &.scroll-y { max-height: $toc-max-height; padding-right: 0.6em; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { margin: $toc-item-gap 0; padding-left: 0.9em; position: relative; line-height: 1.3; }
   li::before { content: "▸"; position: absolute; left: 0; opacity: 0; }

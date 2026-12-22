@@ -9,6 +9,7 @@
 --   :QUARTO_ATTR: {.overview}        :QUARTO_ATTR: {summary="現実世界で動く AI と…"}
 --   :END:                            :END:
 -- 節扉に一覧を出したくない節は {.no-toc}．一覧から外したい節は {.toc-skip}．
+-- 節が多いと節扉の一覧の文字は自動で縮む ($toc-fit-items 節を超えたら比例して．$toc-min-font-size まで)．
 -- 梗概と節扉は見出しを {.notitle} で隠し一覧だけを出す (見出しはメニュー等のために残る)．
 -- 節扉で見出しも出したいときは {.show-title}．
 -- 節扉の背景は theme の --oer-section-bg (oer-revealjs では表紙の色を少し明るくした暗色)．地色のままにするなら {.light}．
@@ -34,7 +35,10 @@ function Pandoc(doc)
       local cls = (s.id == current) and "toc-current" or "toc-other"
       table.insert(items, { pandoc.Plain({ pandoc.Span(s.title, pandoc.Attr("", { cls })) }) })
     end
-    return pandoc.Div({ pandoc.BulletList(items) }, pandoc.Attr("", { "section-toc" }))
+    -- 節の数を --toc-n に渡す: 多いときは section-toc.scss が文字を縮め (節が $toc-fit-items を超えたら)，
+    -- それでも収まらなければ縦のスクロールの箱 (.scroll-y) になる (2026-12-22)
+    return pandoc.Div({ pandoc.BulletList(items) },
+      pandoc.Attr("", { "section-toc", "scroll-y" }, { style = "--toc-n: " .. #items }))
   end
 
   local function overview()
