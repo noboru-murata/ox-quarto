@@ -876,6 +876,14 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   ~$overview-max-height~ (600px．講演の頁は 700px で梗概は見出しなし) で頭打ちを上げた．収まるときは何も変わらない (右に 0.6em の余白だけ)．
 - 確かめ (クラウド): 節 11 個・2 行の summary で高さ 600px (中身 1751px) の箱になり，overflow-y: auto．
 
+** make serve: 教室版を http で開く (2026-12-22)
+- ユーザーの報告: condensation の教室版 slide.html を Finder から開くとデモ (../demo/ の iframe) が出ない．
+  クラウドの Chromium では同じ並びの教室版を file:// で開いてもデモは読まれた (iframe.lua の data-iframe-src の読み込みも動く．デモに fetch や module は無い)．
+  Safari の file:// の制限 (別のファイル，特に上の階層を読まない) が原因と見ている (Safari はクラウドで試せない)．
+- talk.mk に ~make serve~: SERVE_ROOT (既定 ..．talk/ と demo/ が並ぶ講演のフォルダ) で ~python3 -m http.server $(SERVE_PORT) --bind 127.0.0.1~ を立て，
+  ~$(OPEN)~ で ~http://localhost:$(SERVE_PORT)/talk/$(SERVE_FILE)~ を開く (既定 8000，slide.html)．公開の先と同じ http での表示になる．Ctrl-C で止める．
+- 確かめ (VM): condensation で make serve (OPEN=true) を立て，talk/slide.html と demo/cell.html?bare が 200．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

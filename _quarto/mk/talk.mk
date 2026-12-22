@@ -23,6 +23,7 @@
 #   make snapshot         議論用のスナップショット (軽い版: SNAP_LIGHT) を ../snapshots/<SNAP>/ に (oxq-snapshot.sh)
 #   make snapshot-full    同じく重い版 (SNAP_FULL: PDF も)
 #   make open-slide / open-notes / open-handout / open-companion   できたものを開く
+#   make serve            講演のフォルダ (talk/ の 1 つ上) で小さなサーバを立て，教室版を http://localhost で開く (止めるのは Ctrl-C)
 #   make clean            生成物を消す
 #   make ext-init         拡張版 (研究紹介) の作業場 ../ext/ を作る (Makefile・リンク・../publish/meta-ext.yml の雛形．talks/PUBLISHING.md の 11)．
 #                         主題の id は EXT_ID (既定 $(PUB_ID)-ext)．ext/ では slide.org・companion.org を講演と同じ名前で書き，make / make publish
@@ -57,6 +58,11 @@ include $(TALK_MK)export.mk
 include $(TALK_MK)live.mk
 
 OPEN   ?= open
+# make serve: file:// で開くと Safari などは ../demo/ の iframe を読まないことがあるので，http で開く (2026-12-22)
+SERVE_PORT ?= 8000
+SERVE_ROOT ?= ..
+SERVE_FILE ?= $(TALK).html
+SERVE_URL   = http://localhost:$(SERVE_PORT)/$(notdir $(CURDIR))/$(SERVE_FILE)
 
 TALK      ?= slide
 REPORT    ?= companion
@@ -76,7 +82,7 @@ PUB_DIST_DIR := $(DIST_DIR)
 
 .PHONY: ext-init
 .PHONY: all help qmd slide slide-notes companion alts bib talk talk-notes \
-        open-slide open-notes open-handout open-companion snapshot snapshot-full clean dist
+        open-slide open-notes open-handout open-companion snapshot snapshot-full clean dist serve
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := all
 
@@ -96,6 +102,7 @@ help:
 	@echo "make bib            refs.bib を作り直す (引用している文献だけ．$(LIBRARY))"
 	@echo "make snapshot       議論用のスナップショット (軽い版) → ../snapshots/$(SNAP)/  (重い版は snapshot-full．名前は SNAP=…)"
 	@echo "make open-slide / open-notes / open-handout / open-companion   できたものを開く"
+	@echo "make serve          教室版を http://localhost:$(SERVE_PORT)/ で開く (デモの iframe も読める．Ctrl-C で止める．SERVE_FILE=… で別のファイル)"
 	@echo "make clean          生成物を消す"
 	@echo "make publish-qr     版の頁の QR コード ($(PUB_QR))"
 	@echo "make publish / publish-edition / publish-all   talks への公開 (主題 $(PUB_ID)．版 $(PUB_EDITION))．talks の commit / push は手で"
@@ -115,6 +122,13 @@ else
 companion:
 	@echo "talk.mk: REPORT が空なので解説文は作らない" >&2; exit 1
 endif
+
+# 講演のフォルダ (SERVE_ROOT．talk/ と demo/ が並ぶ所) を python の http.server で出し，ブラウザで開く．
+# 自分の機械からだけ (127.0.0.1)．ポートが使われていれば SERVE_PORT=8001 などで．
+serve: $(SERVE_FILE)
+	@echo "== $(SERVE_URL) を開く (サーバは $(abspath $(SERVE_ROOT))．止めるには Ctrl-C)"
+	@( sleep 1; $(OPEN) "$(SERVE_URL)" ) &
+	cd $(SERVE_ROOT) && $(PYTHON) -m http.server $(SERVE_PORT) --bind 127.0.0.1
 
 open-slide: $(TALK).html
 	$(OPEN) $<
