@@ -118,6 +118,18 @@
 - ~:steps t~ で，頁送り (→ ← PageDown PageUp スペース) がまずデモの段を進め，最後の段の次で次の頁へ移る．戻ると最後の段から
 - デモの側は ~window.demoSteps = {next, prev, start, end}~ を用意し， ~embed-steps.js~ (~_quarto/lib~ から写す) を読む． ~?embed~ では帯とボタンを隠す
 
+** デモの雛形: 共通の部品 (_quarto/demo)
+- 箇条書きの下に ~:fill "rest"~ で置くと，残りの高さいっぱいになる
+#+begin_iframe :src "iframe/demo-example.html?embed&scenes=small,large" :steps t :fill "rest"
+勾配降下と学習率のデモ (iframe/demo-example.html．新しいデモの雛形)．
+#+end_iframe
+
+#+begin_notes
+新しいデモは iframe/demo-example.html を写して作る．見た目・URL・上の帯・キー・頁送りの段は共通の部品 (~_quarto/demo/~ と ~_quarto/lib/embed-steps.js~) を
+html の中の印 (@common … begin / end) の間に写して持つ．写すのは ~python3 _quarto/bin/oxq-demo-sync.py <デモのフォルダ>~．決まりは ~_quarto/demo/README.md~．
+頁送りは 場面を出す → 再生 → 次の場面 (scenes=small,large)．
+#+end_notes
+
 * 背景に敷く
 :PROPERTIES:
 :QUARTO_ATTR: {summary="reveal の background-iframe: 窓全体に敷く背景 (操作させるかどうかを選べる)"}
@@ -154,6 +166,7 @@
 | ~#+begin_iframe :src "x.html"~              | 見出しの下．高さ 500px (図の上限で頭打ち)      |
 | ~:height "560px"~                           | 見出しの下．指定した高さ                     |
 | ~:fill "tall"~                              | 見出しの下いっぱい (35ex，約 600px)          |
+| ~:fill "rest"~                              | 見出しと前の文の下の残りいっぱい (頁の直下に) |
 | ~:width "70%"~ / ~:border "true"~             | 幅 / 細い枠                                  |
 | ~:fill "canvas"~                            | キャンバス全体 (1050×700)．見出しは隠す      |
 | ~:steps t~                                  | 頁送りでデモの段を進める (デモに embed-steps.js) |

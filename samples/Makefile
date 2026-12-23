@@ -31,7 +31,7 @@ LECTURE_PALETTES := indigo jade lavender mint amethyst garnet dracula
 # 作り直しの判断に使うファイル
 ELISP  := $(EXPORT) $(wildcard ../lisp/ox-quarto/*.el ../lisp/ox-quarto-ext/*.el ../_quarto/org/*.org ../_quarto/yaml/*.yaml)
 # _quarto/mk と _quarto/bin (道具) は見た目に関わらないので外す
-THEME  := $(filter-out ../_quarto/mk/% ../_quarto/bin/%,$(wildcard ../_quarto/*/* ../_extensions/*/*/*))
+THEME  := $(filter-out ../_quarto/mk/% ../_quarto/bin/% ../_quarto/demo/%,$(wildcard ../_quarto/*/* ../_extensions/*/*/*))
 ASSETS := $(wildcard $(ORG)/*.R $(ORG)/*.bib $(ORG)/data/* $(ORG)/figs/*)
 
 EXPORT_CMD = $(EMACS) --batch -Q -l $(CURDIR)/$(EXPORT)

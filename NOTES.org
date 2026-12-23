@@ -896,6 +896,21 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   見出し＋4 行の箇条書きの頁で iframe は 299〜601px (頁 698px)．tall はそのまま (同じ頁で 787px まで出る)．
 - ついでに気づいたこと (直していない): 講演の節扉で現在の節の行に，talk-base の四角の目印と section-toc の ▸ が重なって出る (前から)．
 
+** デモの共通の部品 _quarto/demo と oxq-demo-sync.py (2026-12-23)
+- 講演の依頼 (_meta to-ox-quarto 2026-12-23): ある講演で 3 つのデモの見た目と操作を共通の部品にそろえたので，ほかの講演でも使えるよう ox-quarto に置いてほしい．
+- ~_quarto/demo/~: demo.css (色の変数 --s1…--s8・明暗・1280×720 の版面・上の帯・左の欄 250px・2 枚の窓・埋め込みで隠すもの)，head.js (URL を ? と # の両方から，
+  既定は明 (~theme=dark~ のときだけ暗)，~tr~，~css~，~font~)，ui.js (上の帯のボタン，キー，拡大・縮小，~window.demoSteps~ の段: 場面を出す → 再生 → 次の場面)，README.md (決まりと DEMO の書き方)．
+  講演の原本から講演の事情 (場面の名前，色と手法の対応，ほかの講演の名前) を外した (色の意味は講演ごとに決める)．中身の処理は原本と同じ (注釈だけ違う)．
+- ~_quarto/bin/oxq-demo-sync.py <フォルダかファイル>…~: html の ~/* @common <名前> begin … */~ 〜 ~/* @common <名前> end */~ の間を原本で置き換える
+  (demo.css head.js ui.js は _quarto/demo/，embed-steps.js は _quarto/lib/)．~--check~ は違えば終了コード 1．~</script>~ は ~<\/script>~ に．
+  デモは 1 つの html のまま (公開・暗号化・file:// で困らない)．講演の原本 (demo/common/sync.py) は「隣の html」に写したが，こちらはフォルダを引数で受ける．
+- 雛形 ~samples/org/iframe/demo-example.html~ (勾配降下と学習率．作り物)．iframe-sample の「デモの雛形」の頁に ~:steps t :fill "rest"~ で埋め込んだ．
+- talk.mk と samples/Makefile の THEME から ~_quarto/demo/%~ を外した (デモの部品を直してもスライドは組み直さない)．
+- 確かめ (クラウド，Chromium，OS をダークに): 雛形が明で出る，空白・→・3 のキー，demoSteps の段 (2 場面で 4 段，その次で false)，スライドに埋め込んで
+  PageDown で 場面 1 → 再生 → 場面 2 → 再生．講演の elo-rating.html の写しに oxq-demo-sync.py を掛けると注釈の行だけが変わる．
+- ほかの講演のデモの「既定は明」(2026-12-23 に調べた): theme を指定しないと OS に従うものがいくつかある．スライドの iframe は theme=light を渡して
+  いるので埋め込みでは明るく，直接開いたときだけ暗くなる．どれかは _meta の to-talks で知らせた (講演の名前はここに書かない)．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

@@ -71,8 +71,8 @@ TALK_ALL  ?= slide $(if $(REPORT),companion)
 TALK_DEPS ?= $(wildcard ../demo/*.html)
 ASSETS    ?= $(wildcard *.R refs.bib figs/* ../data/*)
 BIB_ORGS  ?= $(TALK).org $(if $(REPORT),$(REPORT).org) $(addsuffix .org,$(ALTS))
-# _quarto/mk と _quarto/bin (道具．__pycache__ など) は見た目に関わらないので外す
-THEME     := $(filter-out $(OXQ)/_quarto/mk/% $(OXQ)/_quarto/bin/%,$(wildcard $(OXQ)/_quarto/*/* $(OXQ)/_extensions/*/*/*))
+# _quarto/mk と _quarto/bin (道具．__pycache__ など)，_quarto/demo (デモの部品) はスライドの見た目に関わらないので外す
+THEME     := $(filter-out $(OXQ)/_quarto/mk/% $(OXQ)/_quarto/bin/% $(OXQ)/_quarto/demo/%,$(wildcard $(OXQ)/_quarto/*/* $(OXQ)/_extensions/*/*/*))
 PDF_TOOLS := $(OXQ_BIN)/oxq-pdf.py $(OXQ_BIN)/notes-handout.py $(wildcard $(OXQ)/_quarto/lib/slide-notes.lua)
 DECKS     := $(TALK) $(ALTS)
 DIST_HTML := $(addprefix $(DIST_DIR)/,$(addsuffix .html,$(DECKS)))
