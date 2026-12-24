@@ -933,6 +933,13 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - samples/publish/test.sh はこの VM では暗号化の段 (qpdf に @ の引数ファイルを渡す所) でシェルの安全の仕組みに止められ，そこまでの 136 項目が通った．
   全項目は公開の仕組みの Cowork に頼んだ．
 
+** 講演の右下の矢印と頁番号をいつも小さく薄く (2026-12-24)
+- 講演の案件から ISSUES: 「題と頁の構成」の型で頁の最後に置く callout-caution (最後の一文) に右下の矢印と頁番号が重なる (ある講演で 53 頁中 13 頁)．
+- 案 (矢印を小さく薄く / 最後の箱の右を空ける / 両方) からユーザーが「全頁で小さく薄く」を選んだ．
+- talk-base.scss に ~$talk-controls-quiet~ (既定 true)，~$talk-controls-scale~ (0.7)，~$talk-controls-opacity~ (0.35)．~.reveal > .controls~ を縮めて薄くし (右下を起点)，
+  指を載せると不透明度 1．頁番号が矢印の箱の外にあるとき (~.reveal > .slide-number~) も薄く．:fill "demo" の頁だけの指定 (iframe.scss) と同じ値．講義は変わらない．
+- 確かめ (クラウド): 表紙・節扉・ふつうの頁で opacity 0.35・scale 0.7，指を載せると 1．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

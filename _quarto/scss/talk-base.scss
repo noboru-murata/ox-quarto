@@ -38,6 +38,11 @@ $talk-callout-pastel-s: 60% !default;
 $talk-callout-pastel-l: 93% !default;
 $talk-callout-list-role: true !default;   // callout の中の箇条書きの目印を役割の色に (false なら主色のまま)
 $talk-callout-title-size: 1em !default;   // 題の字の大きさ (地の文と同じ．小さくするなら 0.9em)
+// 右下の頁送りの矢印と頁番号を小さく薄く (指を載せると元の濃さ．2026-12-24)．頁の最後の一文 (callout-caution) など
+// 下端近くの中身に重なっても目立たないように．講義 (lecture) は今のまま．false で元の大きさ・濃さ
+$talk-controls-quiet:   true !default;
+$talk-controls-scale:   0.7 !default;
+$talk-controls-opacity: 0.35 !default;
 
 $font-family-sans-serif:
   "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "BIZ UDPゴシック",
@@ -132,3 +137,16 @@ $_talk-pastel: $talk-callout-tone == pastel and lightness($oer-viewport-bg) > 50
 .reveal .slides section div.callout.callout-titled > .callout-body > .callout-title p { margin: 0.18em 0; font-size: $talk-callout-title-size; }
 .reveal .slides section div.callout > .callout-body > .callout-content { padding: 0.3em 0.9em 0.45em !important; }
 .reveal .slides section div.callout:not(.callout-titled) > .callout-body > .callout-content { padding: 0.35em 0.9em !important; }
+
+// ---- 右下の矢印と頁番号 ($talk-controls-quiet) ----
+// iframe の :fill "demo" の頁と同じ見た目をすべての頁に．頁番号が矢印の箱の中 (slide-number-arrows.html) なら箱ごと薄くなる
+@if $talk-controls-quiet {
+  .reveal > .controls {
+    opacity: $talk-controls-opacity;
+    transform: scale($talk-controls-scale);
+    transform-origin: 100% 100%;
+    transition: opacity .2s;
+    &:hover { opacity: 1; }
+  }
+  .reveal > .slide-number { opacity: $talk-controls-opacity; }
+}
