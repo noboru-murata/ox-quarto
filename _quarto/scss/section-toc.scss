@@ -25,10 +25,14 @@ $toc-max-height:     600px !default;
   &.scroll-y { max-height: $toc-max-height; padding-right: 0.6em; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { margin: $toc-item-gap 0; padding-left: 0.9em; position: relative; line-height: 1.3; }
-  li::before { content: "▸"; position: absolute; left: 0; opacity: 0; }
+  // 目印は今の節の行にだけ，題と同じ色の小さな四角 (2026-12-24．前は ▸ で，talk-base の箇条書きの四角と重なって 2 つ出ていた)
+  li::before { content: none; }
+  .toc-current::before {
+    content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-radius: 0.1em;
+    background: currentColor; margin: 0 0.48em 0.12em -0.9em; vertical-align: middle;
+  }
   .toc-other { opacity: $toc-other-opacity; }
   .toc-current { font-weight: 700; }
-  li:has(.toc-current)::before { opacity: 1; }
 }
 .reveal .slides section:has(> .section-toc) { text-align: center; }
 
