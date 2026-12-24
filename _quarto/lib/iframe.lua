@@ -18,6 +18,10 @@
                     "tall"    見出しの下に $fig-full-height (35ex，約 600px) の高さで
                     "rest"    見出しと前の文 (箇条書きなど) の下の，頁の残りの高さいっぱい (2026-12-22)．
                               その頁だけ上端に揃えて縦の flex にする (iframe.scss)．div などに入れず頁の直下に書く
+                    "demo"    デモの頁 (2026-12-24): 題とサブタイトル (題の直後の 1 段落) の下から頁の下端近くまで，
+                              縦横比 ratio (既定 "16/9") を保って本文の幅いっぱいまで広げる．サブタイトルの前後を詰め，
+                              その頁だけ右下の矢印と頁番号を小さく薄くして iframe に重ねる．頁の直下に書く
+       ratio      fill="demo" の縦横比 (既定 "16/9"．例 "4/3")
        title      iframe の title (アクセシビリティ用)。省略時は "embedded page"
                   org の :title はこの属性になる (callout 以外の特殊ブロックでは
                   :title は見出しではなく属性．ox-quarto-ext-block.el)
@@ -143,8 +147,10 @@ function Div(el)
       wrap, width, height = wrap .. " iframe-tall", "100%", nil  -- 高さは CSS
     elseif fill == "rest" then
       wrap, width, height = wrap .. " iframe-rest", "100%", nil  -- 高さは CSS (頁の残り)
+    elseif fill == "demo" then
+      wrap, width, height = wrap .. " iframe-demo", nil, nil      -- 大きさは CSS (頁の残りに縦横比を保って)
     elseif fill then
-      io.stderr:write("iframe.lua: unknown fill \"" .. fill .. "\" (canvas | tall | rest)\n")
+      io.stderr:write("iframe.lua: unknown fill \"" .. fill .. "\" (canvas | tall | rest | demo)\n")
     elseif height then
       wrap = wrap .. " iframe-sized"                -- 明示した高さは頭打ちにしない
     else
@@ -178,8 +184,21 @@ function Div(el)
       '</div>'
     })
 
+    -- fill="demo": 箱 (.iframe-wrap) は頁の残りいっぱいの入れ物にし，その中の .iframe-demo-box を縦横比を保って
+    -- 入れ物に収まる最大の大きさにする (iframe.scss．札もこの箱に重なる)．縦横比は --ar-w / --ar-h
+    local open_box, close_box, wrap_style = "", "", ""
+    if fill == "demo" then
+      local rw, rh = tostring(attr(el, "ratio", "16/9")):match("^%s*([%d%.]+)%s*[/:]%s*([%d%.]+)%s*$")
+      if not rw then
+        io.stderr:write("iframe.lua: ratio は \"16/9\" の形で\n"); rw, rh = "16", "9"
+      end
+      wrap_style = ' style="--ar-w: ' .. rw .. '; --ar-h: ' .. rh .. ';"'
+      open_box, close_box = '<div class="iframe-demo-box">', '</div>'
+    end
+
     local html = table.concat({
-      '<div class="', wrap, '">',
+      '<div class="', wrap, '"', wrap_style, '>',
+      open_box,
       '<iframe data-iframe-src="', esc(src), '"',   -- src= と書かないのが要点
       opt("width",     width),
       opt("height",    height),
@@ -190,6 +209,7 @@ function Div(el)
       (truthy(attr(el, "steps")) and ' data-oxq-steps' or ''),
       ' allowfullscreen></iframe>',
       card,
+      close_box,
       '</div>'
     })
     return pandoc.RawBlock("html", html)

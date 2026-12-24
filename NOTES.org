@@ -911,6 +911,17 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - ほかの講演のデモの「既定は明」(2026-12-23 に調べた): theme を指定しないと OS に従うものがいくつかある．スライドの iframe は theme=light を渡して
   いるので埋め込みでは明るく，直接開いたときだけ暗くなる．どれかは _meta の to-talks で知らせた (講演の名前はここに書かない)．
 
+** iframe の :fill "demo": サブタイトルのあるデモの頁 (2026-12-24)
+- 講演の依頼: デモの頁は題の直後に 1 行のサブタイトル (頁のメッセージ) を置く型にした．:height "510px" では 901×507 で，下に 50px ほど余る．
+  目標は 1044×587 (16:9 で本文の幅いっぱい)．rest は右下の帯を空けるので小さく，tall はサブタイトルの分はみ出す．
+- 右下の矢印と頁番号に重ねてよいか: ユーザーに聞き「その頁だけ小さく薄く」に決めた．
+- iframe.lua の fill="demo": 箱 (.iframe-wrap.iframe-demo) を頁の残りの入れ物にし，その中の .iframe-demo-box (iframe と印刷の札が入る) を
+  縦横比 (--ar-w / --ar-h．:ratio "16/9" が既定) を保って入れ物に収まる最大の大きさにする (container-type: size と cqw / cqh)．
+  頁は rest と同じく上端に揃えた縦の flex で，deck-pin の下の余白 ($pin-bottom) を $iframe-demo-gap (4px) に詰め，サブタイトル (頁の直下の p) の余白を
+  $iframe-demo-subtitle-margin (2px 0 4px) に．その頁の間だけ .controls を $iframe-demo-controls-scale (0.7) 倍・不透明度 0.35 (指を載せると 1)，頁番号も薄く．
+- 確かめ (クラウド，lavender・pin・size-90・calm): サブタイトルありで 1027×578 (上端 116，下端 694)，サブタイトルなしで 1047×589，4/3 で 770×578．
+  ほかの頁の矢印は元のまま．?print-pdf では札が箱と同じ大きさ (下端 691)．目標の 1044×587 にはサブタイトルの高さの分だけ届かない (97%)．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

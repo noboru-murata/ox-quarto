@@ -6,6 +6,12 @@ $iframe-print-bg:   rgba(0, 0, 0, .04) !default;
 $iframe-print-rule: rgba(0, 0, 0, .25) !default;
 // fill="rest" の iframe の下に空ける高さ (右下の頁番号と矢印の帯にかからないように)
 $iframe-rest-gap:   3.2em !default;
+// fill="demo" (2026-12-24): サブタイトル (題の直後の段落) の上下の余白と，iframe の下に空ける高さ (canvas px)．
+// 右下の矢印と頁番号は，その頁だけ $iframe-demo-controls-scale 倍・不透明度 $iframe-demo-controls-opacity にして重ねる
+$iframe-demo-subtitle-margin:   2px 0 4px !default;
+$iframe-demo-gap:               4px !default;
+$iframe-demo-controls-scale:    0.7 !default;
+$iframe-demo-controls-opacity:  0.35 !default;
 
 /*-- scss:rules --*/
 // ---- iframe (iframe.lua が生成する .iframe-wrap) ----
@@ -99,6 +105,46 @@ html.print-pdf .reveal .slides section:has(> .iframe-wrap.iframe-rest) {
     margin: 0;
   }
 }
+
+// fill="demo": デモの頁．題とサブタイトルの下から頁の下端近くまでを入れ物 (.iframe-wrap) にし，その中の箱
+// (.iframe-demo-box) を縦横比 (--ar-w / --ar-h．既定 16/9) を保って入れ物に収まる最大の大きさにする (container query の単位)．
+// 頁は rest と同じく上端に揃えた縦の flex．deck-pin の下の余白 ($pin-bottom) もこの頁では詰める．
+.reveal .slides section:has(> .iframe-wrap.iframe-demo) {
+  top: 0 !important;
+  height: 100%;
+}
+.reveal .slides > section.present:has(> .iframe-wrap.iframe-demo),
+.reveal .slides > section > section.present:has(> .iframe-wrap.iframe-demo),
+html.print-pdf .reveal .slides section:has(> .iframe-wrap.iframe-demo) {
+  display: flex !important;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-bottom: $iframe-demo-gap !important;
+  > * { min-height: 0; }
+  > h1, > h2, > h3 { margin-bottom: 0 !important; }
+  > p { margin: $iframe-demo-subtitle-margin !important; }     // サブタイトル
+  > .iframe-wrap.iframe-demo {
+    flex: 1 1 auto;
+    margin: 0;
+    container-type: size;
+    .iframe-demo-box {
+      position: relative;
+      margin: 0 auto;
+      width:  min(100cqw, calc(100cqh * var(--ar-w, 16) / var(--ar-h, 9)));
+      height: min(100cqh, calc(100cqw * var(--ar-h, 9) / var(--ar-w, 16)));
+    }
+    iframe { width: 100%; height: 100%; max-width: none; max-height: none; }
+  }
+}
+// その頁だけ右下の矢印と頁番号を小さく薄く (iframe に重なるので)．指を載せると戻る
+.reveal:has(.slides section.present > .iframe-wrap.iframe-demo) > .controls {
+  opacity: $iframe-demo-controls-opacity;
+  transform: scale($iframe-demo-controls-scale);
+  transform-origin: 100% 100%;
+  transition: opacity .2s;
+  &:hover { opacity: 1; }
+}
+.reveal:has(.slides section.present > .iframe-wrap.iframe-demo) > .slide-number { opacity: $iframe-demo-controls-opacity; }
 
 // ---- 印刷のときの代わりの札 (iframe.lua の .iframe-print) ----
 // iframe の中身は頁を開いたときに読むので，?print-pdf (notes-handout.py の配布用 PDF，
