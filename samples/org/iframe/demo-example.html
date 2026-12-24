@@ -263,7 +263,7 @@ if (HASH.has("autoplay")) { stage = 1; start(); }
 /* embed-steps.js — デモ (html) の側: スライドに埋め込んだとき，スライドの頁送りで段を進める (2026-11-07)
  *
  * 使い方: デモの html の最後で読む (デモと一緒に置く．公開するデモが ox-quarto を指さないように写して使う)
- *     <script src="embed-steps.js"><\/script>
+ *     <script src=embed-steps.js><\/script>    (この例は引用符なしで書く: デモの中に写したとき，公開の道具が参照と読まないように．2026-12-24)
  *   デモは window.demoSteps = {next(), prev(), start(), end()} を用意する (next / prev は進めたら true，端なら false)．
  *   スライドの側は #+begin_iframe :src "demo.html?embed" :steps t (_quarto/lib/iframe.lua と iframe-steps.html)．
  *

@@ -843,3 +843,35 @@
 - 講演の側の回避: 説明の頁とデモの頁に分けた．1 頁は 2 列 (左に説明 35%，右に iframe `:height "560px"`) にした．
 - 済 (2026-12-22，ox-quarto の拡張): `#+begin_iframe … :fill "rest"` を足した．見出しと前の文の下の残りの高さいっぱいに広がり，
   右下の頁番号と矢印の帯の分 (`$iframe-rest-gap` 3.2em) は空ける．iframe は頁の直下に書く (div や列の中は不可)．`:fill "tall"` は今のまま．
+
+## 不具合: make publish-draft がスライドの html で必ず止まる (oxq-draft.py が JavaScript の中の文字列を参照と読む) (2026-12-24)
+- 日付・出所: 2026-12-24，講演の案件
+- 何が起きるか: 配付版のスライド (embed-resources) を含む写しを `make publish-draft` に掛けると，次のように止まる．
+  ```
+  oxq-draft: 止めた:
+    talk/slide.html: 写しに無いファイルを参照している (${s})
+    talk/slide.html: 写しに無いファイルを参照している ('+t+')
+  ```
+  手元の配付版 4 つを調べると，どれも同じ文字列を含む．解説文の html だけなら通る．
+- 原因: `collect` の `REF_RE` が html の全文を見るので，埋め込まれた reveal.js やプラグインの JavaScript のテンプレート文字列
+  (``<a href="${s}">``，`<img src="${t}"` など) も参照に数える．
+- 直し方の案 (クラウドの複製で試した): 参照を調べる前に `<script>` の中身だけを落とす (タグ自身の `src` は残す)．
+  ```python
+  SCRIPT_RE = re.compile(r"(<script\b[^>]*>).*?</script\s*>", re.S | re.I)
+  # collect の for ref in REF_RE.findall(text): の前に
+  text = SCRIPT_RE.sub(r"\1</script>", text)
+  ```
+  手元のパスの検査 (LOCAL_RE) は全文のまま．これで配付版のスライドと解説文が通り，合言葉で開けて全頁が出た．
+  `<script src="x.js">` と `<img src="secret.png">` を含む悪い例は，今までどおり止まった．
+- 済 (2026-12-24，ox-quarto の拡張): 案のとおり `oxq-draft.py` の `collect` で，参照を調べる前に `<script>` の中身を落とした (`SCRIPT_RE`．タグの `src` は残す．手元のパスの検査は全文のまま)．
+  配付版のスライドで `${s}` などの誤りが出ず，デモの参照 (`../demo/…`) は今までどおり調べることを確かめた．
+
+## 不具合: embed-steps.js を中に写したデモの html で make publish が止まる (oxq-publish.py が注釈の中の例を参照と読む) (2026-12-24)
+- 日付・出所: 2026-12-24，講演の案件
+- 何が起きるか: `_quarto/bin/oxq-demo-sync.py` で共通の部品を中に写したデモを公開に入れると，次のように止まる．
+  `oxq-publish: <デモ>.html: embed-steps.js を参照しているが，公開するファイルに入っていない`
+- 原因: `_quarto/lib/embed-steps.js` の先頭の注釈に使い方の例 `<script src="embed-steps.js"><\/script>` があり，`REF_ATTR` が html の全文を見るので参照に数える．
+- 直し方の案: 注釈の例の書き方を変える (引用符を付けないなど) か，上の publish-draft の項と同じく，参照を調べる前に `<script>` の中身を落とす (タグ自身の `src` は残す)．
+- 案件の側の回避: `demo/embed-steps.js` の写しを置いて `PUB_FILES` に足した．
+- 済 (2026-12-24，ox-quarto の拡張): `embed-steps.js` の注釈の例を引用符なし (`<script src=embed-steps.js></script>`) にした．
+  `oxq-publish.py` は変えていない (JavaScript で組む参照も拾って写すため，`<script>` の中身は落とさない)．デモは `oxq-demo-sync.py` で写し直せば通る．

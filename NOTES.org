@@ -923,6 +923,16 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - 確かめ (クラウド，lavender・pin・size-90・calm): サブタイトルありで 1027×578 (上端 116，下端 694)，サブタイトルなしで 1047×589，4/3 で 770×578．
   ほかの頁の矢印は元のまま．?print-pdf では札が箱と同じ大きさ (下端 691)．目標の 1044×587 にはサブタイトルの高さの分だけ届かない (97%)．
 
+** publish-draft と publish の参照の検査の誤り 2 件 (2026-12-24)
+- 講演の案件から ISSUES 2 件 (公開の仕組みの道具だが，ユーザーの判断でこちらが直した)．
+- oxq-draft.py の collect が，配付版のスライドに埋め込まれた reveal.js などの JavaScript のテンプレート文字列 (~<a href="${s}">~) を参照と読んで止まった．
+  講演の側の案のとおり，参照を調べる前に ~<script>~ の中身だけを落とす (~SCRIPT_RE~．タグ自身の src は残す)．手元のパスの検査 (LOCAL_RE) は全文のまま．
+  確かめ (VM): 配付版のスライド (と仮のデモ) の写しで，前は ${s} などで止まり，直した後は通る．デモの参照は今までどおり調べる．
+- oxq-publish.py が，デモの中に写した embed-steps.js の注釈の例 ~<script src="embed-steps.js">~ を参照と読んで止まった．
+  oxq-publish.py は JavaScript で組む参照 (~img.src = "figs/x.png"~ など) も拾って写すので ~<script>~ の中身は落とさず，注釈の例を引用符なしにした．
+- samples/publish/test.sh はこの VM では暗号化の段 (qpdf に @ の引数ファイルを渡す所) でシェルの安全の仕組みに止められ，そこまでの 136 項目が通った．
+  全項目は公開の仕組みの Cowork に頼んだ．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

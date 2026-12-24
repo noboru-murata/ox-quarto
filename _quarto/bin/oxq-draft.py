@@ -36,6 +36,9 @@ NAME_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:-[a-z])?")
 MARK = "oxq-draft"                       # 暗号化した頁に入れる印 (検査に使う)
 REF_RE = re.compile(r'''\b(?:src|href|data-src|data-iframe-src|poster)\s*=\s*"([^"#?]+)''')
 LOCAL_RE = re.compile(r"/Users/[A-Za-z0-9_.-]+|(?:src|href)\s*=\s*[\"']file://")
+# 参照を調べる前に <script> の中身だけを落とす (タグ自身の src は残す)．埋め込まれた reveal.js などの
+# JavaScript の中の文字列 (`<a href="${s}">` など) を参照と読まないように (2026-12-24．手元のパスの検査は全文のまま)
+SCRIPT_RE = re.compile(r"(<script\b[^>]*>).*?</script\s*>", re.S | re.I)
 TITLE = "議論用の資料"
 INSTR = "共同研究者の方へ: 受け取った合言葉を入れてください．"
 
@@ -74,7 +77,7 @@ def collect(src: Path) -> tuple[list[Path], list[str]]:
         m = LOCAL_RE.search(text)
         if m:
             problems.append(f"{rel}: 手元のパスがある ({m.group(0)[:40]})")
-        for ref in REF_RE.findall(text):
+        for ref in REF_RE.findall(SCRIPT_RE.sub(r"\1</script>", text)):
             if re.match(r"^[a-z][a-z0-9+.-]*:|^//|^data:|^mailto:", ref) or not ref.strip():
                 continue
             target = os.path.normpath((rel.parent / ref).as_posix())
