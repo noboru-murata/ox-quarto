@@ -18,8 +18,11 @@
 {{ $all := where (partial "topics" .) "listed" true -}}
 {{ if in (slice "intro" "paper") $t.kind -}}
 {{- /* 研究紹介・論文解説 (2026-12-07): 資料，もとの講演，論文．版は作らない (あれば下に出す) */ -}}
-<h2 class="sec">資料</h2>
-{{ partial "intro-links" (dict "topic" $t "all" $all "prefix" "" "up" "../") }}
+{{ partial "intro-groups" $t }}
+{{- $rel := slice }}{{ with $m.related }}{{ $r := . }}{{ range where $all "id" $r }}{{ $rel = $rel | append (dict "path" (printf "../%s/" .id) "label" (printf "もとの講演: %s" .meta.title)) }}{{ end }}{{ end -}}
+{{- with $m.paper }}{{ with .url | default (cond (isset . "doi") (printf "https://doi.org/%s" .doi) "") }}{{ $rel = $rel | append (dict "path" . "label" "論文") }}{{ end }}{{ end -}}
+{{ with $rel }}<h2 class="sec">関連</h2>
+{{ partial "chips" (dict "items" .) }}{{ end }}
 {{ with $m.paper }}{{ with .cite }}<p class="small">論文: {{ . }}</p>{{ end }}{{ end }}
 <p class="small">更新 {{ partial "date" $m.updated }}　{{ partial "license" $m }}</p>
 {{ else -}}

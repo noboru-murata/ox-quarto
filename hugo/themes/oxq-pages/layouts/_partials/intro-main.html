@@ -1,0 +1,15 @@
+{{- /* 研究紹介・論文解説の一覧に出す主な資料 (2026-12-25)．items に main: true があればそれ，無ければ最初の slides と最初の report．
+     返す: [{path, label}...] (path は主題のフォルダからの相対) */ -}}
+{{- $items := where (.items | default slice) "path" "!=" nil -}}
+{{- $main := where $items "main" true -}}
+{{- if not $main -}}
+  {{- with first 1 (where $items "kind" "slides") }}{{ $main = $main | append (index . 0) }}{{ end -}}
+  {{- with first 1 (where $items "kind" "report") }}{{ $main = $main | append (index . 0) }}{{ end -}}
+{{- end -}}
+{{- $li := slice -}}
+{{- range $main -}}
+  {{- $l := cond (eq .kind "slides") "スライド" (cond (eq .kind "report") "解説" (.label | default (index hugo.Data.oxq.kinds .kind) | default "資料")) -}}
+  {{- if .main }}{{ $l = .label | default $l }}{{ end -}}
+  {{- $li = $li | append (dict "path" .path "label" $l) -}}
+{{- end -}}
+{{- return $li -}}

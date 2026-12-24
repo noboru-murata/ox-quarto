@@ -104,15 +104,14 @@
 <div class="plist">
 {{ range . -}}
 {{ $m := .meta }}{{ $tid := .id -}}
-<article id="{{ $tid }}" class="course row intro" style="--c:{{ $m.color | default (cond (eq .kind "paper") "#7a5a9a" "#2f7d6b") | safeCSS }}">
-<div class="main">
-<h2><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a><span class="tag">{{ cond (eq .kind "paper") "論文解説" "研究紹介" }}</span></h2>
-{{ with $m.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
-<p class="ev">更新 {{ partial "date" $m.updated }}</p>
-</div>
-<div class="side">
-{{ partial "intro-links" (dict "topic" . "all" $all "prefix" (printf "%s/" $tid) "up" "") }}
-</div>
+<article id="{{ $tid }}" class="intro-row" style="--c:{{ $m.color | default (cond (eq .kind "paper") "#7a5a9a" "#2f7d6b") | safeCSS }}">
+<div class="ttl"><h3><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h3><span class="tag">{{ cond (eq .kind "paper") "論文解説" "研究紹介" }}</span>{{ with $m.subtitle }}<span class="sub">{{ . }}</span>{{ end }}</div>
+{{ partial "chips" (dict "items" (partial "intro-main" $m) "prefix" (printf "%s/" $tid)) }}
+{{- $items := where ($m.items | default slice) "path" "!=" nil }}{{ $nd := len (where $items "kind" "demo") }}
+<p class="ev">更新 {{ partial "date" $m.updated }}
+{{- with $m.related }}{{ $rel := . }}{{ range where $all "id" $rel }}　もとの講演 <a href="{{ .id }}/">{{ partial "ptitle" (dict "path" .id "default" .meta.title) }}</a>{{ end }}{{ end -}}
+{{- with $m.paper }}{{ with .url | default (cond (isset . "doi") (printf "https://doi.org/%s" .doi) "") }}　<a href="{{ . }}">論文</a>{{ end }}{{ end -}}
+　資料 {{ len $items }} 件{{ if $nd }} (デモ {{ $nd }}){{ end }} は <a href="{{ $tid }}/">詳しい頁</a></p>
 </article>
 {{ end -}}
 </div>

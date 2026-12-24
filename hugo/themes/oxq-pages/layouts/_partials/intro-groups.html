@@ -1,0 +1,17 @@
+{{- /* 研究紹介・論文解説の頁の資料を種類ごとに (2026-12-25): スライド (slides・handout)，解説 (report・report-pdf)，デモ (demo．札の「デモ: 」は外す)，
+     そのほか．引数は主題 (topics の要素)．もとの講演と論文は section.html */ -}}
+{{- $items := where (.meta.items | default slice) "path" "!=" nil -}}
+{{- $groups := slice (dict "label" "スライド" "kinds" (slice "slides" "handout")) (dict "label" "解説" "kinds" (slice "report" "report-pdf")) (dict "label" "デモ" "kinds" (slice "demo")) -}}
+{{- $known := slice "slides" "handout" "report" "report-pdf" "demo" -}}
+{{- range $groups -}}
+  {{- $g := . -}}
+  {{- with where $items "kind" "in" .kinds -}}
+<h2 class="sec">{{ $g.label }}</h2>
+{{ $li := slice }}{{ range . }}{{ $l := .label | default (index hugo.Data.oxq.kinds .kind) | default "資料" }}{{ if eq $g.label "デモ" }}{{ $l = replaceRE `^デモ\s*[:：]\s*` "" $l }}{{ end }}{{ $li = $li | append (dict "path" .path "label" $l) }}{{ end -}}
+{{ partial "chips" (dict "items" $li) }}
+  {{- end -}}
+{{- end -}}
+{{- with where $items "kind" "not in" $known -}}
+<h2 class="sec">そのほかの資料</h2>
+{{ partial "chips" (dict "items" .) }}
+{{- end -}}
