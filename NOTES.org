@@ -979,6 +979,15 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - 確かめ (クラウド): 名前に ~\~ と ~[ ]~ のある定理・定義・証明を lualatex で組み，前は止まり，直した後は通る (html とスライドも)．
   本の全 77 章の qmd は，本の側の回避を残しても外しても前と同じ．samples の qmd も同じ (目次の id だけ書き出すたびに変わる)．和文の本の PDF は通しで組んでいない．
 
+** PDF で，先頭の図と表 (longtable) のある頁の本文が紙の下に消える (2026-12-25)
+- 講演の案件 (解説文) から ISSUES．頁の先頭に送られた図，同じ頁の longtable，その後ろの余白の注 (か図) がそろうと起きる．
+- longtable の ~\LT@start~ が ~\global\@colroom\@colht~ とし，終わっても戻さない．後ろの ~\marginpar~ の出力の処理が ~\vsize~ を ~\@colroom~ に戻すので，図の高さだけ頁が長くなる．
+  ja-latex.tex で，始める前の ~\@colroom~ と頁の番号を控え，同じ頁で表が終わったら戻す (頁をまたいだら，新しい頁には先頭の図が無いので頁いっぱいのままでよい)．
+- 2024-07 からの longtable は ~\LT@start~ の中が expl3 の書き方 (名前に ~:~ と ~_~) で，字句を読み直す ~\patchcmd~ は当たらない．区切り付きのマクロで字句のまま差し込んだ．
+  中身が変わって当たらないときは log に ~longtable is not patched~ と出る．
+- 確かめ (クラウド): 素の LaTeX，longtable v4.19 と，v4.28 の ~\LT@start~ を載せたもの．handout-latex・note・report-latex を luatexja で組み，段落の数を数えた．
+  (クラウドでも ~apt-get install texlive-lang-japanese~ で luatexja が入り，和文の PDF を組める)
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

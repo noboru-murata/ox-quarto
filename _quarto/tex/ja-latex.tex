@@ -26,3 +26,22 @@
 \def\oxq@bsym@script#1#2{#1{\oxq@bsym{#2}}\oxq@bsym@i}
 \AtBeginDocument{\@ifpackageloaded{unicode-math}{\let\boldsymbol\oxq@bsym}{}}
 \makeatother
+% 頁の先頭の図 (浮動) と表 (longtable) が同じ頁にあり，その後ろに余白の注 (脚注・引用の書誌) や図があると，本文が紙の下に消えるのを防ぐ (2026-12-25)．
+% longtable は始めに \@colroom (その頁で本文に使える高さ．先頭の図の分だけ減っている) を頁いっぱいに戻し，終わっても元に戻さない．
+% 後ろの余白の注がその値で頁を組み直すので，頁が図の高さだけ長くなる．表が同じ頁の中で終わったときは，始める前の値に戻す．
+% 新しい longtable (2024-07 から) の \LT@start は expl3 の書き方で \patchcmd が当たらないので，字句のまま差し込む．
+\makeatletter
+\def\oxq@LTcolroom{}\def\oxq@LTpage{}
+\def\oxq@LTsave{\xdef\oxq@LTcolroom{\the\@colroom}\xdef\oxq@LTpage{\the\c@page}}
+\def\oxq@LTrestore{\ifx\oxq@LTcolroom\@empty\else
+  \ifnum\oxq@LTpage=\c@page \global\@colroom\oxq@LTcolroom\relax\fi
+  \gdef\oxq@LTcolroom{}\fi}
+\def\oxq@LTpatch#1\global\@colroom\@colht#2\oxq@LTend{\def\LT@start{#1\oxq@LTsave\global\@colroom\@colht#2}}
+\AtBeginDocument{\@ifpackageloaded{longtable}{%
+  \def\oxq@tmp{\in@{\global\@colroom\@colht}}%
+  \expandafter\oxq@tmp\expandafter{\LT@start}%
+  \ifin@
+    \expandafter\oxq@LTpatch\LT@start\oxq@LTend
+    \AddToHook{env/longtable/after}{\oxq@LTrestore}%
+  \else\PackageWarningNoLine{ja-latex}{longtable is not patched (\string\LT@start\space has changed)}\fi}{}}
+\makeatother
