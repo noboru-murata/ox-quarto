@@ -49,14 +49,22 @@ local function numbered(el)
 end
 
 boxed = function(el, role, title)
-  local name = el.name and pandoc.utils.stringify(el.name) or ''
-  if name ~= '' then title = title .. ' (' .. name .. ')' end
+  -- 題は数式や強調を残したまま並べる (stringify すると数式が \mathcal{H} などの文字で出る．2026-12-25)
+  local name, t = el.name, pandoc.utils.type(el.name)          -- Quarto は Inlines か Plain で渡す
+  if t == 'string' then name = pandoc.read(name, 'markdown').blocks; t = 'Blocks' end
+  if t == 'Block' then name = pandoc.Blocks({ name }); t = 'Blocks' end
+  if t == 'Blocks' then name = pandoc.utils.blocks_to_inlines(name) end
+  title = pandoc.Inlines(title)
+  if name and pandoc.utils.stringify(name) ~= '' then
+    title:insert(pandoc.Space()); title:insert(pandoc.Str('('))
+    title:extend(name); title:insert(pandoc.Str(')'))
+  end
   -- 中身は定理の本文 (el.div の中身) を id 付きの div に (@thm-… のリンクの行き先)．
   -- 箱 (callout) に thm- の id を付けると Quarto が callout の相互参照と取り違えて止まる
   local body = el.div and el.div.content or pandoc.Blocks({})
   return quarto.Callout({
     type = role,
-    title = pandoc.Inlines(title),
+    title = title,
     icon = false,
     content = pandoc.Blocks({ pandoc.Div(body, pandoc.Attr(el.identifier or '', { 'theorem-body' })) }),
     attr = pandoc.Attr('', { 'theorem-callout' }),

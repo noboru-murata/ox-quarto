@@ -46,6 +46,14 @@
 ;;
 ;;   :exec 自体は #| には出力されない。
 ;;
+;;   文書ごとの既定は #+QUARTO_EXEC: で替える (2026-12-25)。ブロックの :exec が優先。
+;;
+;;     #+QUARTO_EXEC: no                        ; どの言語も実行しない (表示のみ)
+;;     #+QUARTO_EXEC: python ojs                ; 並べた言語だけを実行する
+;;     #+QUARTO_EXEC: yes                       ; `ox-quarto-ext-executable-languages' のとおり (既定)
+;;
+;;   #+SETUPFILE: で読む設定にも書ける。2 つあれば後の方が効く。
+;;
 ;; ■ 表示のみのブロックの属性 (2026-10-17)
 ;;
 ;;   表示のみのブロックには #| が使えないので，ATTR_QUARTO の :class と :id と，そのほかのキーを
@@ -93,6 +101,16 @@
                            " ")
             "}")))
 
+(defun ox-quarto-ext-src--executable-p (lang info)
+  "言語 LANG のブロックを実行チャンクにするか (ブロックごとの :exec が無いとき)。
+#+QUARTO_EXEC: no / yes / 言語の並び (python ojs) があればそれに従い，無ければ
+`ox-quarto-ext-executable-languages' に入っているかで決める。"
+  (let ((words (split-string (downcase (or (plist-get info :quarto-exec) "")) "[ \t,]+" t)))
+    (cond ((and words (member (car words) ox-quarto-ext-src--falsy)) nil)
+          ((or (null words) (member (car words) ox-quarto-ext-src--truthy))
+           (member lang ox-quarto-ext-executable-languages))
+          (t (member lang words)))))
+
 (defun ox-quarto-ext-src-block (src-block _contents info)
   "Transcode SRC-BLOCK, honouring #+ATTR_QUARTO: options and :exec."
   (let* ((lang  (downcase (org-element-property :language src-block)))
@@ -101,7 +119,7 @@
          (name  (org-element-property :name src-block))
          (execp (cond ((member exec ox-quarto-ext-src--truthy) t)
                       ((member exec ox-quarto-ext-src--falsy)  nil)
-                      (t (member lang ox-quarto-ext-executable-languages))))
+                      (t (ox-quarto-ext-src--executable-p lang info))))
          (opts  '()))
     ;; :exec は自前の指定なので出力しない
     (setq attrs (ox-quarto-ext-plist-remove attrs :exec))
@@ -123,6 +141,10 @@
             "```")))
 
 (with-eval-after-load 'ox-quarto
+  ;; 後に書いた方が勝つ (t)：#+SETUPFILE で読む既定を，文書の側で上書きできる
+  (when-let* ((backend (org-export-get-backend 'quarto)))
+    (unless (assq :quarto-exec (org-export-backend-options backend))
+      (push '(:quarto-exec "QUARTO_EXEC" nil nil t) (org-export-backend-options backend))))
   (ox-quarto-ext-set-transcoder 'src-block #'ox-quarto-ext-src-block))
 
 (provide 'ox-quarto-ext-src)

@@ -94,6 +94,7 @@ plot(x, y)
 
 - `ox-quarto-ext-executable-languages` にある言語だけを実行チャンク `` ```{lang} `` にし、それ以外（yaml、elisp、json など）は表示だけの `` ```lang `` にする。knitr の「Unknown language engine」の警告が出なくなる。
 - `:exec yes` / `:exec no` で個別に切り替える（`#|` には出ない）。
+- 文書ごとの既定は `#+QUARTO_EXEC:` で替える（`no` はどれも実行しない、`python ojs` は並べた言語だけ、`yes` は変数のとおり）。`#+SETUPFILE:` で読む設定にも書け、後に書いた方が効く。ブロックの `:exec` が優先。
 - 値は YAML としてそのまま流れる。空白を含む文字列は引用符ごと書く。
 
 ### 画像（`ox-quarto-ext-link.el`）
@@ -143,6 +144,8 @@ callout に空でない `:title` を付けたときは、`:icon` を書かなけ
 
 - `#+ATTR_QUARTO: :class "fig-tall extra"` の引用符が `::: {.scroll ."fig-tall .extra"}` のように残って壊れるのを直す（インラインパラメータと同じ結果になる）。
 - `#+begin_export latex` を Quarto の raw block `` ```{=latex} `` にする（ox-quarto のままでは消える）。PDF では LaTeX として効き、revealjs と html では無視される。
+- 行内の `@@latex:…@@` も `` `…`{=latex} `` にする（索引の `\index{…}` など。空の `@@latex:@@` は何も出さない）。
+- 定理の類の `:title` / `:name` の中の数式は `$…$` でも `\(…\)` でもよい。`\` は自動で守り、`[ ]` を含む数式は `${…}$` と括る（Quarto が LaTeX で `\begin{theorem}[名前]` と書くため）。
 
 ### 配色と修飾（`ox-quarto-ext-theme.el`）
 
@@ -206,7 +209,7 @@ ox-quarto 本体は center ブロックを持たず、ox-md はそれを丸ご�
 | `ox-quarto-ext-notitle-attr` | `"{.unnumbered .unlisted}"` | そのタグの見出しに付ける属性（nil で付けない） |
 | `ox-quarto-ext-notitle-tag-key` | `?n` | タグを `org-tag-alist` に入れるときのキー（nil で入れない） |
 | `ox-quarto-ext-image-extensions` | `("png" "jpg" "jpeg" "gif" "svg" "pdf" "webp" "tif" "tiff")` | 画像として扱う拡張子 |
-| `ox-quarto-ext-raw-types` | `("LATEX" "TEX")` | raw block にする export block の種類 |
+| `ox-quarto-ext-raw-types` | `("LATEX" "TEX")` | raw にする export block と `@@…:…@@` の種類 |
 | `ox-quarto-ext-structure-templates` | 上の表 | 構造テンプレート |
 
 leaf なら `:custom` に書く。

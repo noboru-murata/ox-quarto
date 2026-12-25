@@ -92,6 +92,11 @@
 ;;   pandoc が無視するので、同じ org ファイルを両方に使える。
 ;;   MARKDOWN / HTML の export block は従来どおり ox-md に渡す。
 ;;
+;; ■ @@latex:…@@ (2026-12-25)
+;;
+;;   行内の @@latex:…@@ (@@tex:…@@) も本体では捨てられる (ox-md 由来)。`…`{=latex} にする。
+;;   PDF でだけ効く (索引の \index{…} など)。@@html:…@@ と @@markdown:…@@ は従来どおり。
+;;
 ;; ■ #+begin_center
 ;;
 ;;   ox-quarto 本体は center ブロックを持たず、ox-md はそれを丸ごと ox-html で
@@ -146,7 +151,7 @@
 中の \\\" や \\\\ (org での書き方) を \" と \\ に戻す。"
   (let ((raw (format "%s" v)))
     (if (string-match "\\`\"\\(.*\\)\"\\'" raw)
-        (replace-regexp-in-string "\\\\\\(.\\)" "\\1" (match-string 1 raw))
+        (replace-regexp-in-string "\\\\\\([\"\\]\\)" "\\1" (match-string 1 raw))
       raw)))
 
 (defun ox-quarto-ext-block--attr-value (v)
@@ -294,6 +299,8 @@ abstract のブロックは本文に出さず、front matter の abstract: に�
 ;; Quarto は id の頭 (thm- lem- cor- prp- cnj- def- exm- exr- sol- rem- alg-) で定理の類と見なし，番号を付けて @thm-… で参照できる．
 ;; 題は name 属性か中の「## 題」で，title 属性は読まない (PDF で \begin{theorem}[] と空になる)．
 ;; 番号の無い proof / remark / solution の div も name を読む．
+;; 名前の中の数式は \(…\) でも $…$ でもよく，\ を重ねたり [ ] を避けたりしなくてよい (2026-12-25．`ox-quarto-ext-block--theorem-name')．
+;;   #+ATTR_QUARTO: :id exm-c :name "関数空間 $C[0,1]$"            ->  name="関数空間 ${C[0,1]}$"
 
 (defconst ox-quarto-ext-block--theorem-id-re
   "\\`\\(thm\\|lem\\|cor\\|prp\\|cnj\\|def\\|exm\\|exr\\|sol\\|rem\\|alg\\)-"
@@ -305,6 +312,15 @@ abstract のブロックは本文に出さず、front matter の abstract: に�
       (let ((id (plist-get attrs :id)))
         (and id (string-match-p ox-quarto-ext-block--theorem-id-re
                                 (ox-quarto-ext-block--plain-value id))))))
+
+(defun ox-quarto-ext-block--theorem-name (v)
+  "定理の類の名前 V の中の数式を，Quarto と LaTeX で壊れない形にする。
+\\(…\\) は $…$ に (属性の中では \\( が数式にならない)。Quarto は LaTeX で \\begin{theorem}[名前] と
+書くので，[ ] を含む数式は ${…}$ と括る ({ } の中の ] は，[名前] の終わりと読まれない)。"
+  (let ((s (ox-quarto-ext-block--plain-value v)))
+    (setq s (replace-regexp-in-string "\\\\(\\(.*?\\)\\\\)" "$\\1$" s))
+    (replace-regexp-in-string
+     "\\$\\([^$]*[][][^$]*\\)\\$" "${\\1}$" s)))
 
 (defun ox-quarto-ext-block--div (special-block contents)
   "SPECIAL-BLOCK を div にする (`ox-quarto-ext-special-block' の本体)。"
@@ -324,6 +340,11 @@ abstract のブロックは本文に出さず、front matter の abstract: に�
                     (let ((a (copy-sequence attrs)))
                       (setq a (plist-put a :name (plist-get a :title)))
                       (cl-loop for (k v) on a by #'cddr unless (eq k :title) append (list k v)))
+                  attrs))
+         (attrs (if (and (plist-get attrs :name)
+                         (ox-quarto-ext-block--theorem-p block-type attrs))
+                    (plist-put (copy-sequence attrs) :name
+                               (ox-quarto-ext-block--theorem-name (plist-get attrs :name)))
                   attrs))
          (title (and callout (plist-get attrs :title)))
          (attrs (if (and callout (not ox-quarto-ext-callout-title-icon)
@@ -408,6 +429,21 @@ abstract: | として入れる (front matter の yaml にもとからある abst
               "```")
     (org-md-export-block export-block contents info)))
 
+;;; export snippet: @@latex:…@@ を `…`{=latex} に
+
+(defun ox-quarto-ext-export-snippet (snippet contents info)
+  "@@latex:…@@ (@@tex:…@@) を行内の raw `…`{=latex} にする。ほかは ox-md のまま。
+空の @@latex:@@ (強調の区切りに使う) は何も出さない。"
+  (if (member (upcase (symbol-name (org-export-snippet-backend snippet)))
+              ox-quarto-ext-raw-types)
+      (let ((v (or (org-element-property :value snippet) "")) (n 0) (i 0))
+        (while (string-match "`+" v i)
+          (setq n (max n (- (match-end 0) (match-beginning 0))) i (match-end 0)))
+        (if (string-empty-p v) ""
+          (let ((f (make-string (1+ n) ?`)) (sp (if (> n 0) " " "")))
+            (concat f sp v sp f "{=latex}"))))
+    (org-export-with-backend 'md snippet contents info)))
+
 (defun ox-quarto-ext-center-block (_center-block contents _info)
   "Turn a CENTER-BLOCK into a markdown div `::: {.text-center}'."
   (concat "::: {.text-center}\n" (or contents "") ":::\n"))
@@ -419,6 +455,7 @@ abstract: | として入れる (front matter の yaml にもとからある abst
     (advice-remove 'org-quarto--build-div-header #'ox-quarto-ext-block--unquote-args))
   (ox-quarto-ext-set-transcoder 'special-block #'ox-quarto-ext-special-block)
   (ox-quarto-ext-set-transcoder 'export-block #'ox-quarto-ext-export-block)
+  (ox-quarto-ext-set-transcoder 'export-snippet #'ox-quarto-ext-export-snippet)
   (ox-quarto-ext-set-transcoder 'center-block #'ox-quarto-ext-center-block)
   (ox-quarto-ext-set-transcoder 'template #'ox-quarto-ext-block--abstract-template)
   (ox-quarto-ext-set-transcoder 'footnote-reference #'ox-quarto-ext-footnote-reference))
