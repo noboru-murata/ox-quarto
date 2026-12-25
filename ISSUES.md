@@ -910,3 +910,16 @@
 - 済 (2026-12-25，ox-quarto の拡張): `_quarto/tex/ja-latex.tex` (lecture / report-latex / handout-latex / note) で，unicode-math があれば `\boldsymbol` を 1 文字ずつ
   unicode-math の太字に置き換える: ラテン文字と小文字のギリシャ文字は `\symbfit` (太字の斜体)，数字と大文字のギリシャ文字は `\symbf` (太字の立体．MathJax と同じ形)．
   `\boldsymbol{x_i}` の添字も太字．数字を `\mathbf` に替える回避は要らない．クラウドの lualatex (unicode-math) で確かめた．
+
+## 不具合: 図の見出しに \boldsymbol があると LaTeX の PDF が止まる (a0f2531 の \boldsymbol の直しの続き) (2026-12-25)
+- 日付・出所: 2026-12-25，講演の案件 (Tufte 形式の解説文)
+- 何が起きるか: 図の見出し (`#+caption:`) に `\(\boldsymbol{x}\)` がある解説文を `quarto render X.qmd --to pdf` すると止まる．
+  `! Illegal parameter number in definition of \reserved@a.` → `Fatal error occurred, no output PDF file produced!`
+  本文にだけ `\boldsymbol` がある文書は通る．a0f2531 の前は (太字にならないだけで) 通っていた．
+- 原因: 見出しは動く引数 (`\sidecaption` など) なので，書き出しのときに `\oxq@bsym` が途中まで展開されて壊れる．
+- 直し方: `_quarto/tex/ja-latex.tex` の入口の定義を `\protected` にする (1 語)．
+  `\def\oxq@bsym#1{…}` → `\protected\def\oxq@bsym#1{…}`
+  クラウド (Quarto 1.6.42，TeX Live 2023，lualatex) で，これで和文の解説文 (26 頁，見出しに \boldsymbol あり) が PDF になり，本文も見出しも太字になることを確かめた．
+- 確かめ方: 図の見出しに `\(\boldsymbol{x}\)` を書いた handout-latex の org を PDF にする．
+- 済 (2026-12-25，ox-quarto の拡張): 案のとおり `\oxq@bsym` を `\protected\def` にした．見出し・節の題・目次に `\boldsymbol` がある文書で，
+  前は同じ誤り (`Illegal parameter number in definition of \reserved@a`) で止まり，直した後は通ることをクラウドの lualatex で確かめた．

@@ -950,6 +950,9 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   ~_~ ~^~ の次はその中身を同じく太字に．~\AtBeginDocument~ で unicode-math を読んでいるときだけ ~\boldsymbol~ を置き換える．
   確かめ (クラウド，lualatex・unicode-math・Latin Modern Math): ~\boldsymbol{\theta}~ ~{z}~ ~{10}~ ~{x_i}~ ~{\Sigma}~ ~{\mu}^\top~ ~\hat{\boldsymbol{\theta}}~ が太字になり，エラーなし．
   和文 (luatexja) を含めた PDF はクラウドで組めないので試していない．
+- 続き (同じ日): 図の見出しなど動く引数に ~\boldsymbol~ があると，書き出しのときに ~\oxq@bsym~ が途中まで展開されて
+  ~Illegal parameter number in definition of \reserved@a~ で止まった (講演の案件の ISSUES)．入口を ~\protected\def~ にした．
+  見出し・節の題・目次に ~\boldsymbol~ を置いた文書で，前は止まり，直した後は通ることを確かめた．
 
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．

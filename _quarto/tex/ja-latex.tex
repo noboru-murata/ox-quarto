@@ -12,7 +12,7 @@
 %   ラテン文字・小文字のギリシャ文字 → \symbfit (太字の斜体)   数字・大文字のギリシャ文字 → \symbf (太字の立体)
 % にする．\boldsymbol{x_i} の添字 (_ ^ の次) もそれぞれ太字に．unicode-math が無い文書では何もしない．
 \makeatletter
-\def\oxq@bsym#1{\oxq@bsym@i#1\oxq@bsym@end}
+\protected\def\oxq@bsym#1{\oxq@bsym@i#1\oxq@bsym@end}   % \protected: 図の見出しなど動く引数の中で展開されないように (2026-12-25)
 \def\oxq@bsym@end{\oxq@bsym@end}
 \def\oxq@bsym@i#1{%
   \ifx\oxq@bsym@end#1\expandafter\@gobble\else\expandafter\@firstofone\fi
