@@ -21,13 +21,14 @@
 
 印の間は手で直さない (この道具が原本で置き換える)．原本:
     demo.css  head.js  ui.js   ox-quarto/_quarto/demo/
+    worker.js                  ox-quarto/_quarto/demo/ (重い計算を裏で行うデモだけ．印を置いたデモにだけ写る)
     embed-steps.js             ox-quarto/_quarto/lib/  (スライドの頁送りで段を進める．:steps t)
 
 使い方 (講演のフォルダで．_quarto は ox-quarto/_quarto へのリンク):
     python3 talk/_quarto/bin/oxq-demo-sync.py demo            # demo/*.html に写す
     python3 talk/_quarto/bin/oxq-demo-sync.py demo --check    # 写しが原本と同じかだけを見る (違えば終了コード 1)
     python3 …/oxq-demo-sync.py demo/a.html demo/b.html         # ファイルを並べてもよい
-決まりと DEMO の書き方は _quarto/demo/README.md，新しいデモの雛形は samples/org/iframe/demo-example.html．
+決まりと DEMO の書き方は _quarto/demo/README.md，新しいデモの雛形は samples/org/iframe/demo-example.html (重い計算のあるデモは demo-worker.html)．
 """
 import argparse
 import pathlib
@@ -39,6 +40,7 @@ SOURCES = {
     'demo.css': HERE.parent / 'demo' / 'demo.css',
     'head.js': HERE.parent / 'demo' / 'head.js',
     'ui.js': HERE.parent / 'demo' / 'ui.js',
+    'worker.js': HERE.parent / 'demo' / 'worker.js',
     'embed-steps.js': HERE.parent / 'lib' / 'embed-steps.js',
 }
 MARK = re.compile(r"/\* @common (\S+) begin[^\n]*\*/\n.*?/\* @common \1 end \*/", re.S)

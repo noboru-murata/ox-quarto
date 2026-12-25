@@ -9,11 +9,13 @@
 | `demo.css` | 色の変数 (明・暗)，1280×720 の版面，上の帯・左の欄 (250px)・2 枚の窓，埋め込みのときに隠すもの |
 | `head.js` | URL の指定 (`?` でも `#` でも)，明暗，言語 (`tr`)，色と字 (`css`，`font`) |
 | `ui.js` | 上の帯のボタン，キー，窓に合わせた拡大・縮小，頁送りの段 (`window.demoSteps`) |
+| `worker.js` | 重い計算を裏 (Web Worker) で行う (`oxqWorkers`)．計算に時間のかかるデモにだけ写す |
 | `../lib/embed-steps.js` | スライドの頁送りでデモの段を進める (`:steps t`)．原本は `_quarto/lib/` のまま |
 | `../bin/oxq-demo-sync.py` | 部品をデモの html の印の間に写す |
 
 新しいデモの雛形 (作り物の例) は [samples/org/iframe/demo-example.html](../../samples/org/iframe/demo-example.html)．
-iframe-sample の「デモの雛形」の頁に埋め込んである．
+計算に数秒かかるデモの雛形は [demo-worker.html](../../samples/org/iframe/demo-worker.html) (下の「重い計算」)．
+どちらも iframe-sample の「デモの雛形」の頁に埋め込んである．
 
 ## 使い方
 
@@ -63,6 +65,37 @@ python3 talk/_quarto/bin/oxq-demo-sync.py demo --check   # 写しが原本と同
 | 省いてよいもの | `unit` (1 歩の呼び名 `[和, 英]`)，`note` (キーの欄に足す文)，`recolor()` (明暗を替えたとき)，`onresize()`，`init(id)` (最初の場面を選ぶとき `set` の代わり) |
 
 窓 (canvas) は `#panes canvas`．描くときは `SC` (canvas の画素 / CSS の画素) を `setTransform` に掛け，字は `font(大きさ)`，色は `css("--s1")` のように変数から取る．
+
+## 重い計算 (worker.js)
+
+計算に 0.1 秒より長くかかるデモは，画面の側で計算するとその間スライドごと止まる．`worker.js` を写し，裏で計算する．軽いデモには要らない．
+上の帯や左の欄が独自のデモでも，`worker.js` だけを写して使える (ほかの部品に依らない)．
+
+```html
+/* @common worker.js begin */
+/* @common worker.js end */
+const CORE = function () { …; return { job(q, store) { …; return 結果; } }; };
+const pool = oxqWorkers("(" + CORE + ")()", { workers: 2 });
+```
+
+| 名前 | 内容 |
+|------|------|
+| `job(q, store)` | 1 件の計算 (デモの側が書く)．`q` と結果は数・配列・`Float64Array` など (関数は渡せない)．`store` は計算の側に残る `Map` (使い回す距離の表など) |
+| `pool.submit(key, q)` | 計算を頼む (Promise)．同じ鍵の計算が待ちか動いている間は，それを待つ．済んだ結果は控えないので，デモの側で `Map` に控える |
+| `pool.keepOnly(keys)` | 並べた鍵のほかの計算をやめて Worker を空ける (設定や段が変わったとき)．やめた計算は `AbortError` で終わる |
+| `pool.usable` | 偽なら画面の側で計算している (そのときは先読みしない) |
+
+Worker を使えないときは，同じ `job` を画面の側で 1 つずつ計算する (画面は止まるが，結果は同じ)．
+
+書き方の心得:
+
+- 計算の全部を，`document` も外の変数も使わない 1 つの関数 (`CORE`) に包む．画面の側でも同じ関数を使えば，データを 2 か所に書かずに済む．乱数は種を渡して自分で作る．
+- 計算中は前の図を薄くして残し，そろったら画面の状態 (図・説明・凡例) ごと一度に替える．待つ間に別の設定を選んだら，古い方は捨てる．
+- 「計算中…」の札は少し (0.3 秒ほど) 遅らせて出し，操作は止めない．失敗したら札にそう出す．
+- 反復の途中は間引いて控え，再生は控えたこまを描くだけにする．
+- 次の段は，今の段が出た後に先に計算しておく (`pool.usable` のときだけ)．
+- 内側のループの表は `Float64Array` にする．
+- 確かめるときは，Worker あり，`delete window.Worker`，`Worker` の生成が例外を投げる，の 3 通りで同じ図になるかを見る．
 
 ## 決まり
 

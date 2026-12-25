@@ -923,3 +923,26 @@
 - 確かめ方: 図の見出しに `\(\boldsymbol{x}\)` を書いた handout-latex の org を PDF にする．
 - 済 (2026-12-25，ox-quarto の拡張): 案のとおり `\oxq@bsym` を `\protected\def` にした．見出し・節の題・目次に `\boldsymbol` がある文書で，
   前は同じ誤り (`Illegal parameter number in definition of \reserved@a`) で止まり，直した後は通ることをクラウドの lualatex で確かめた．
+
+## 要望: デモの共通の部品に，重い計算を裏で行う worker.js (仮) を足したい (2026-12-25)
+- 日付・出所: 2026-12-25，講演の案件
+- 今: 計算に数秒かかるデモは，画面の側で計算すると，その間と次の段の先読みの間に画面が止まる．
+  講演のデモ 1 つで Web Worker に移して解消したが (先読みの間の止まりが 1.4〜4.0 秒 → 約 0.03 秒．結果は同じ)，どのデモでも同じ中身になる部分を講演ごとに写すと，
+  少しずつ違うものが増え，直すときに全部を回ることになる．
+- 望むこと: `_quarto/demo/worker.js` を足し，oxq-demo-sync.py の SOURCES に加える．`/* @common worker.js begin */` の印を置いたデモにだけ写す (軽いデモは今のまま)．
+  - 形の案: `const pool = oxqWorkers(source, {workers: 2})`．`source` は計算の部分の文字列 (`'(' + CORE + ')()'`) で，評価すると `job(q, store)` を持つもの．
+    - `pool.submit(key, q)`: 計算を頼む (Promise)．同じ鍵の計算が動いていれば，それを待つ．
+    - `pool.keepOnly(keys)`: 並べた鍵のほかの計算をやめて Worker を空ける (設定や段が変わったとき)．
+    - `pool.usable`: 偽なら画面の側で計算している (そのときは先読みしない)．
+  - 部品に入れるもの: Blob からの起動 (別ファイルの Worker は `file://` で読めないため)，複数の Worker と待ち行列，やめるときの terminate と起こし直し，
+    Worker を起こせないときに画面の側で計算する代わりの道，計算の誤りを reject で返すこと．
+  - 部品に入れないもの: 計算そのもの，図の描き方，どの段を先読みするか (デモごとに違う)．
+  - `_quarto/demo/README.md` に心得を足す: 計算は document を使わない 1 つの関数に包む．計算中は前の図を薄くして残し，そろったら画面の状態ごと一度に替える．
+    札は少し遅らせて出し，操作は止めない．反復の途中の配置は間引いて控え，再生は描くだけにする．内側のループは Float64Array．
+- 確かめ方: Worker あり，`delete window.Worker`，Worker の生成が例外を投げる，の 3 通りで同じ図になる．`file://` と http の両方で開く．
+  頁を続けて送ると最後の段だけが出る．`setTimeout(f, 10)` を繰り返した間隔の最大値で，止まりを測る．
+- 詳しくは _meta (to-ox-quarto.org)．急がない．
+- 済 (2026-12-25，ox-quarto の拡張): `_quarto/demo/worker.js` を足した．形は案のとおり (`oxqWorkers(source, {workers})` と `submit`・`keepOnly`・`usable`)．
+  元のコードとの違い: `keepOnly` の後に待ち行列の残りを始める (元は，残した計算が待ちにあると始まらなかった)．やめた計算の Promise は `AbortError` で終わる．
+  心得は `_quarto/demo/README.md` の「重い計算」，雛形は `samples/org/iframe/demo-worker.html`．
+  確かめ方の 3 通り (と，起こした後に誤りが出る場合) を `file://` と http で試し，同じ図になる (Chromium．Safari では試していない)．

@@ -130,6 +130,17 @@ html の中の印 (@common … begin / end) の間に写して持つ．写すの
 頁送りは 場面を出す → 再生 → 次の場面 (scenes=small,large)．
 #+end_notes
 
+** デモの雛形: 重い計算を裏で行う (worker.js)
+- 計算に数秒かかるデモは Web Worker で計算し，画面を止めない．次の場面は先に計算しておく
+#+begin_iframe :src "iframe/demo-worker.html?embed&scenes=fast,slow" :steps t :fill "rest"
+焼きなまし法のデモ (iframe/demo-worker.html．重い計算のあるデモの雛形)．
+#+end_iframe
+
+#+begin_notes
+計算を 1 つの関数 (CORE) に包み，共通の部品 worker.js の oxqWorkers に渡す．待つ間は前の図を薄くして残し，そろったら場面ごと一度に替える．
+書き方の心得は ~_quarto/demo/README.md~ の「重い計算」．
+#+end_notes
+
 * 背景に敷く
 :PROPERTIES:
 :QUARTO_ATTR: {summary="reveal の background-iframe: 窓全体に敷く背景 (操作させるかどうかを選べる)"}

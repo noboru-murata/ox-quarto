@@ -954,6 +954,18 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   ~Illegal parameter number in definition of \reserved@a~ で止まった (講演の案件の ISSUES)．入口を ~\protected\def~ にした．
   見出し・節の題・目次に ~\boldsymbol~ を置いた文書で，前は止まり，直した後は通ることを確かめた．
 
+** デモの共通の部品 worker.js: 重い計算を裏で (2026-12-25)
+- 講演の案件から ISSUES: 計算に数秒かかるデモは画面が止まる．ある講演で Web Worker に移して解消したので，どのデモでも同じ中身の部分を共通の部品に．
+- ~_quarto/demo/worker.js~ の ~oxqWorkers(source, {workers})~ (~submit~，~keepOnly~，~usable~)．oxq-demo-sync.py の SOURCES に足した (印のあるデモにだけ写る)．
+  元のコードから変えた所: ~keepOnly~ の後に待ち行列の残りを始める (前は，残した計算が待ちにあると始まらなかった．再現して確かめた)，
+  やめた計算の Promise を ~AbortError~ で終える (前は終わらないまま)，Worker が無いときは 1 つずつ計算し，待ちの分は ~keepOnly~ でやめられる，
+  渡せない ~q~ や結果 (関数など) はその計算だけの誤りにする．
+- 雛形 ~samples/org/iframe/demo-worker.html~ (焼きなまし法で巡る道．作り物)．iframe-sample に頁を足した．心得は ~_quarto/demo/README.md~ の「重い計算」．
+- 確かめ (クラウド，Chromium): ~file://~ と http のそれぞれで，Worker あり，~window.Worker~ なし，生成が例外，起こした後に誤り，の 4 通りで同じ図．
+  3 秒の計算の間の止まりは，Worker ありで 0.1 秒以下 (頁を開く時を含む)，なしで約 3 秒．頁を続けて送ると最後の段だけが出る．スライドに埋め込んで PageDown で段が進む．
+  講演のデモ 2 つの写しで，1 つ目は載せ替えの前後で 9 段の図と評価が同じ，2 つ目は計算の関数を包むと 4 通りの配置が同じ (t-SNE 1.9 秒の間の止まり 8 ミリ秒)．
+  Safari と，org からの書き出し (iframe-sample の足した頁) は試していない．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
