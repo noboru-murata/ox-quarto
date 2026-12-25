@@ -17,7 +17,12 @@
 {{ with .Content }}<div class="abs">{{ . }}</div>{{ else }}{{ with $m.abstract }}<p class="abs">{{ trim . " \n" }}</p>{{ end }}{{ end }}
 {{ $all := where (partial "topics" .) "listed" true -}}
 {{ if in (slice "intro" "paper") $t.kind -}}
-{{- /* 研究紹介・論文解説 (2026-12-07): 資料，もとの講演，論文．版は作らない (あれば下に出す) */ -}}
+{{- /* 研究紹介・論文解説 (2026-12-07): 資料，もとの講演，論文．版は作らない (あれば下に出す)．
+     概要の下に決まった注記 (2026-12-25): related があれば学外の講演をもとにしたこと，ai_assisted: true なら生成 AI (Claude) の助けを借りたこと */ -}}
+{{ $notes := slice -}}
+{{ with $m.related }}{{ $r := . }}{{ range where (partial "topics" $) "id" $r }}{{ $notes = $notes | append (printf "学外の講演「<a href=\"../%s/\">%s</a>」の内容を，講演の後に補い，組み替えたものです．講演の当日の資料はその頁にあります．" .id (partial "ptitle" (dict "path" .id "default" .meta.title))) }}{{ end }}{{ end -}}
+{{ if $m.ai_assisted }}{{ $notes = $notes | append "スライドと解説は，生成 AI (Anthropic の Claude) の助けを借りて作り，加筆しています．説明や式に誤りが含まれている可能性があります．" }}{{ end -}}
+{{ with $notes }}<p class="note intro-note">{{ delimit . "" | safeHTML }}</p>{{ end }}
 {{ partial "intro-groups" $t }}
 {{- $rel := slice }}{{ with $m.related }}{{ $r := . }}{{ range where $all "id" $r }}{{ $rel = $rel | append (dict "path" (printf "../%s/" .id) "label" (printf "もとの講演: %s" .meta.title)) }}{{ end }}{{ end -}}
 {{- with $m.paper }}{{ with .url | default (cond (isset . "doi") (printf "https://doi.org/%s" .doi) "") }}{{ $rel = $rel | append (dict "path" . "label" "論文") }}{{ end }}{{ end -}}

@@ -109,7 +109,7 @@
 {{ partial "chips" (dict "items" (partial "intro-main" $m) "prefix" (printf "%s/" $tid)) }}
 {{- $items := where ($m.items | default slice) "path" "!=" nil }}{{ $nd := len (where $items "kind" "demo") }}
 <p class="ev">更新 {{ partial "date" $m.updated }}
-{{- with $m.related }}{{ $rel := . }}{{ range where $all "id" $rel }}　もとの講演 <a href="{{ .id }}/">{{ partial "ptitle" (dict "path" .id "default" .meta.title) }}</a>{{ end }}{{ end -}}
+{{- with $m.related }}{{ $rel := . }}{{ range where $all "id" $rel }}{{ $rt := partial "ptitle" (dict "path" .id "default" .meta.title) }}　{{ if eq (string $rt) (string (partial "ptitle" (dict "path" $tid "default" $m.title))) }}<a href="{{ .id }}/">もとの講演</a>{{ else }}もとの講演 <a href="{{ .id }}/">{{ $rt }}</a>{{ end }}{{ end }}{{ end -}}
 {{- with $m.paper }}{{ with .url | default (cond (isset . "doi") (printf "https://doi.org/%s" .doi) "") }}　<a href="{{ . }}">論文</a>{{ end }}{{ end -}}
 　資料 {{ len $items }} 件{{ if $nd }} (デモ {{ $nd }}){{ end }} は <a href="{{ $tid }}/">詳しい頁</a></p>
 </article>
