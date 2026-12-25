@@ -88,6 +88,7 @@ $presentation-heading-font-weight: 400 !default;
 // 暗い頁: 主色の目印は地に沈むので明るい文字の色に
 .reveal .slides section.has-dark-background {
   ul > li::before { background: $oer-on-dark-muted; }
+  ol > li::marker { color: $dark-bg-strong-color; }     // 番号も (主色のままだと沈む．2026-12-25)
   li li { color: $oer-on-dark-muted; }
 }
 

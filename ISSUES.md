@@ -887,3 +887,26 @@
 - 講演の側の回避: していない (要望が入ったら書き出し直す)．
 - 済 (2026-12-24，ox-quarto の拡張): ユーザーに聞いて「全頁で小さく薄く」にした．講演 (talk-base.scss) では右下の矢印と頁番号をいつも 0.7 倍・不透明度 0.35 にする
   (指を載せると元の濃さ．`$talk-controls-quiet: false` で元に戻す．`$talk-controls-scale`，`$talk-controls-opacity`)．講義は今のまま．箱の右端は空けていない．
+
+## 不具合 (小): 濃い地の頁で番号付きの一覧の番号が沈む (2026-12-25)
+- 日付・出所: 2026-12-25，講演の案件
+- 今: `{background-color="#2E273A"}` (lavender の濃い地) の頁に番号付きの一覧を置くと，番号が主色 (#8241A2) のままで読みにくい．jade でも同じ．
+  `talk-base.scss` の「暗い頁」の規則は `ul > li::before` の目印だけを明るくしていて，`ol > li::marker` が抜けている．
+- 案: 同じ所に `ol > li::marker { color: $dark-bg-strong-color; }` (か `$oer-on-dark-muted`) を足す．
+- 案件の側の回避: org の先頭の `<style>` に `.reveal .slides section.has-dark-background ol > li::marker{color:#E6BDF0}` を書いた．
+- 確かめ方: 濃い地の頁に番号付きの一覧を置き，番号が本文と同じくらい読めること．
+- 済 (2026-12-25，ox-quarto の拡張): talk-base.scss の暗い頁の規則に `ol > li::marker { color: $dark-bg-strong-color; }` を足した (太字と同じ明るい色)．`<style>` の回避は外せる．
+
+## 不具合: LaTeX の PDF で \boldsymbol が太字にならない (2026-12-25)
+- 日付・出所: 2026-12-25，講演の案件 (Tufte 形式の解説文)
+- 今: `handout-latex` の PDF では，`\boldsymbol{\theta}` や `\boldsymbol{z}` が普通の太さの斜体で出る (html の MathJax では太字)．
+  ベクトルと成分の区別が PDF で付かない．エラーも警告も出ない．
+- 原因: lualatex では unicode-math が読まれ，amsmath の `\boldsymbol` は太字の数式フォント (mathversion bold) に切り替えようとするが，
+  Latin Modern Math には太字の版が無い．unicode-math では文字の側の `\symbf` / `\symbfit` を使うことになっている．
+- 案: `_quarto/tex/ja-latex.tex` に次を足す (クラウドで Quarto 1.6.42・TeX Live 2023 で書き出し，ギリシャ文字とラテン文字が太字の斜体になることを見た)．
+  `\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}`
+  数字 (`\boldsymbol{0}`，`\boldsymbol{1}`) は斜体の太字が無く細いまま出るので，数字は `\mathbf{0}` と書く．`report-latex` も同じはず (確かめていない)．
+- 案件の側の回避: していない (数字だけ `\mathbf` に替えた)．
+- 済 (2026-12-25，ox-quarto の拡張): `_quarto/tex/ja-latex.tex` (lecture / report-latex / handout-latex / note) で，unicode-math があれば `\boldsymbol` を 1 文字ずつ
+  unicode-math の太字に置き換える: ラテン文字と小文字のギリシャ文字は `\symbfit` (太字の斜体)，数字と大文字のギリシャ文字は `\symbf` (太字の立体．MathJax と同じ形)．
+  `\boldsymbol{x_i}` の添字も太字．数字を `\mathbf` に替える回避は要らない．クラウドの lualatex (unicode-math) で確かめた．

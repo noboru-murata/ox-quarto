@@ -940,6 +940,17 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
   指を載せると不透明度 1．頁番号が矢印の箱の外にあるとき (~.reveal > .slide-number~) も薄く．:fill "demo" の頁だけの指定 (iframe.scss) と同じ値．講義は変わらない．
 - 確かめ (クラウド): 表紙・節扉・ふつうの頁で opacity 0.35・scale 0.7，指を載せると 1．
 
+** 濃い地の頁の番号付きの一覧，LaTeX の \boldsymbol (2026-12-25)
+- 講演の案件から ISSUES 2 件．
+- talk-base.scss の暗い頁 (~section.has-dark-background~) の規則は箇条書きの目印 (~ul > li::before~) だけを明るくしていて，番号 (~ol > li::marker~) が主色のまま沈んでいた．
+  ~$dark-bg-strong-color~ (暗い頁の太字の色) にした．
+- lualatex では unicode-math が読まれ，amsmath の ~\boldsymbol~ は太字の数式フォント (mathversion bold) を探すが Latin Modern Math には無く，太字にならない (エラーも出ない)．
+  講演の側の案 ~\renewcommand{\boldsymbol}[1]{\symbfit{#1}}~ では数字が細いままで，大文字のギリシャ文字が斜体になる (MathJax は立体)．
+  ja-latex.tex に 1 文字ずつ見る ~\oxq@bsym~ を足した: ラテン文字・小文字のギリシャ文字は ~\symbfit~，数字と大文字のギリシャ文字 (~\Gamma~ … ~\Omega~) は ~\symbf~，
+  ~_~ ~^~ の次はその中身を同じく太字に．~\AtBeginDocument~ で unicode-math を読んでいるときだけ ~\boldsymbol~ を置き換える．
+  確かめ (クラウド，lualatex・unicode-math・Latin Modern Math): ~\boldsymbol{\theta}~ ~{z}~ ~{10}~ ~{x_i}~ ~{\Sigma}~ ~{\mu}^\top~ ~\hat{\boldsymbol{\theta}}~ が太字になり，エラーなし．
+  和文 (luatexja) を含めた PDF はクラウドで組めないので試していない．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

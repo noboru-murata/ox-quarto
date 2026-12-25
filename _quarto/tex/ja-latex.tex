@@ -7,3 +7,22 @@
 \usepackage{mathtools}
 % 式の番号は名前 (eq-) を付けた式と \eqref した式だけ (html と同じ．ox-quarto-ext-math.el)
 \mathtoolsset{showonlyrefs,showmanualtags}
+% \boldsymbol を unicode-math の太字に (2026-12-25)．lualatex では unicode-math が読まれ，amsmath の \boldsymbol は太字の数式フォント
+% (mathversion bold) を探すが Latin Modern Math には無いので，太字にならずエラーも出ない．html (MathJax) に合わせて 1 文字ずつ
+%   ラテン文字・小文字のギリシャ文字 → \symbfit (太字の斜体)   数字・大文字のギリシャ文字 → \symbf (太字の立体)
+% にする．\boldsymbol{x_i} の添字 (_ ^ の次) もそれぞれ太字に．unicode-math が無い文書では何もしない．
+\makeatletter
+\def\oxq@bsym#1{\oxq@bsym@i#1\oxq@bsym@end}
+\def\oxq@bsym@end{\oxq@bsym@end}
+\def\oxq@bsym@i#1{%
+  \ifx\oxq@bsym@end#1\expandafter\@gobble\else\expandafter\@firstofone\fi
+  {\oxq@bsym@ii{#1}}}
+\def\oxq@bsym@ii#1{%
+  \in@{#1}{_^}%
+  \ifin@\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\oxq@bsym@script#1}%
+  {\in@{#1}{0123456789\Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega}%
+   \ifin@\symbf{#1}\else\symbfit{#1}\fi\oxq@bsym@i}}
+\def\oxq@bsym@script#1#2{#1{\oxq@bsym{#2}}\oxq@bsym@i}
+\AtBeginDocument{\@ifpackageloaded{unicode-math}{\let\boldsymbol\oxq@bsym}{}}
+\makeatother
