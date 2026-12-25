@@ -252,7 +252,7 @@ if [ -n "$HUGO" ]; then
   HT="$WORK/htalks"; rm -rf "$HT"; mkdir -p "$HT/content" "$HT/static"
   cp -R "$TALKS/PUBLISHING.md" "$TALKS/Makefile" "$TALKS/tools" "$HT/"; : > "$HT/static/.nojekyll"
   cp "$WORK/sample/hugo/content/_content.gotmpl" "$HT/content/"
-  printf 'baseURL = "https://example.org/talks/"\ntitle = "講演資料"\ntheme = "oxq-pages"\nthemesDir = "%s"\npublishDir = "docs"\ncleanDestinationDir = true\ndisablePathToLower = true\ndisableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]\n' "$OXQ/hugo/themes" > "$HT/hugo.toml"
+  printf 'baseURL = "https://example.org/talks/"\ntitle = "講演資料"\ntheme = "oxq-pages"\nthemesDir = "%s"\npublishDir = "docs"\ndisablePathToLower = true\ndisableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]\n[build.cleanDestinationDir]\nenable = true\n' "$OXQ/hugo/themes" > "$HT/hugo.toml"
   echo "試験用の写し" > "$HT/.sandbox"
   ok "Hugo の talks に publish-all (主題と版)" 2030-01-10 publish-all PUB_ROOT="$HT" HUGO="$HUGO"
   is "  static/<主題>/ と static/<主題>/<版>/ に資料，docs/ に一覧・主題・版の頁" sh -c "test -f '$HT/static/publish-sample/report/sample-report.html' -a -f '$HT/static/publish-sample/2030-01-15/talk/publish-sample.html' -a -f '$HT/docs/index.html' -a -f '$HT/docs/publish-sample/index.html' -a -f '$HT/docs/publish-sample/2030-01-15/index.html' -a -f '$HT/docs/publish-sample/2030-01-15/talk/publish-sample.html' && ! test -e '$HT/publish-sample' && ! test -e '$HT/static/publish-sample/index.html'"

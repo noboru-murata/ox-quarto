@@ -74,7 +74,7 @@
 </div>
 {{ end -}}
 {{- /* 講演 (talks)．2026-12-07: 上に学外での講演 (kind 無し = talk．当日の資料と小さな訂正だけ)，
-     下に研究紹介・論文解説 (kind: intro / paper．大学院の講義・模擬講義などで使う．いつも最新で版は作らない．related: でもとの講演を指す)．
+     下に研究紹介・論文解説 (kind: intro．2026-12-25 に paper をまとめた (paper も intro と同じ扱い)．札は出さない．大学院の講義・模擬講義などで使う．いつも最新で版は作らない．related: でもとの講演を指す)．
      上の見出しは下があるか hugo.toml に params.talks_label があれば出す．どれも div.plist に入れ，partial "plist-js" で最初の 6 件だけ出し，さらに表示・絞り込み (15 件を超えたら) */ -}}
 {{ $intros := where $all "kind" "in" (slice "intro" "paper") -}}
 {{ if and $topics (or $intros site.Params.talks_label) }}<h2 class="sec">{{ site.Params.talks_label | default "学外での講演" }}</h2>{{ end -}}
@@ -104,8 +104,8 @@
 <div class="plist">
 {{ range . -}}
 {{ $m := .meta }}{{ $tid := .id -}}
-<article id="{{ $tid }}" class="intro-row" style="--c:{{ $m.color | default (cond (eq .kind "paper") "#7a5a9a" "#2f7d6b") | safeCSS }}">
-<div class="ttl"><h3><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h3><span class="tag">{{ cond (eq .kind "paper") "論文解説" "研究紹介" }}</span>{{ with $m.subtitle }}<span class="sub">{{ . }}</span>{{ end }}</div>
+<article id="{{ $tid }}" class="intro-row" style="--c:{{ $m.color | default "#2f7d6b" | safeCSS }}">
+<div class="ttl"><h3><a href="{{ $tid }}/">{{ partial "ptitle" (dict "path" $tid "default" $m.title) }}</a></h3>{{ with $m.subtitle }}<span class="sub">{{ . }}</span>{{ end }}</div>
 {{ partial "chips" (dict "items" (partial "intro-main" $m) "prefix" (printf "%s/" $tid)) }}
 {{- $items := where ($m.items | default slice) "path" "!=" nil }}{{ $nd := len (where $items "kind" "demo") }}
 <p class="ev">更新 {{ partial "date" $m.updated }}
