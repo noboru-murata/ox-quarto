@@ -38,7 +38,7 @@
 {{ end -}}
 {{ with where (where $all "kind" "in" (slice "intro" "paper")) "meta.related" $t.id -}}
 <h2 class="sec">拡張版</h2>
-<ul class="links">{{ range . }}<li><a href="../{{ .id }}/">{{ partial "ptitle" (dict "path" .id "default" .meta.title) }}</a></li>{{ end }}</ul>
+<ul class="links">{{ range . }}<li><a href="../{{ .id }}/">{{ partial "ptitle" (dict "path" .id "default" .meta.title) }}{{ with .meta.subtitle }} — {{ . }}{{ end }}</a></li>{{ end }}</ul>
 {{ end -}}
 {{ end -}}
 {{ if or (not (in (slice "intro" "paper") $t.kind)) $t.editions -}}
