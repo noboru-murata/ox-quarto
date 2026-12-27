@@ -48,5 +48,14 @@
       (setq plist (cddr plist)))
     out))
 
+(defun ox-quarto-ext-headline-attr-id (headline)
+  "HEADLINE の :QUARTO_ATTR: に書かれた id ({#名前 …} の名前) を返す。無ければ nil。"
+  (let ((attr (org-element-property :QUARTO_ATTR headline)))
+    (and attr
+         ;; 値の中の # (background-color="#fff" など) を id と取り違えないよう，"…" を除いてから見る
+         (let ((bare (replace-regexp-in-string "\"[^\"]*\"" "" attr)))
+           (and (string-match "\\(?:\\`\\|[{ \t]\\)#\\([^][ \t{}#=]+\\)" bare)
+                (match-string 1 bare))))))
+
 (provide 'ox-quarto-ext-core)
 ;;; ox-quarto-ext-core.el ends here

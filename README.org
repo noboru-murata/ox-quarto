@@ -186,6 +186,8 @@ yaml は講演と講義で 1 つずつ (~talk.yaml~ / ~lecture.yaml~)．書き�
 | 梗概スライド                 | ~* 講演の流れ~ に ~:QUARTO_ATTR: {.overview}~．節が多く頁に収まらないときは縦のスクロールの箱になる (高さの頭打ち ~$overview-max-height~ 600px．section-toc.scss) |
 | 節扉の説明 (梗概に出る)      | ~* 節~ に ~:QUARTO_ATTR: {summary="…"}~                                                              |
 | 節扉を地色のまま／一覧なし   | ~{.light}~ ／ ~{.no-toc}~ (一覧から外す: ~{.toc-skip}~)                                              |
+| 本編と付録を結ぶリンク       | 頁に名前を付け (~:QUARTO_ATTR: {#app-recursion}~，~{#main-annealing}~)，本編では ~{{{app(recursion,A)}}}~ (「付録 A」のリンク)，付録の頁では題のすぐ下に 1 行で ~{{{back(annealing)}}}~ (題の右上に小さな「本編へ戻る」．中身の位置は変わらない)．マクロは ~_quarto/org/talk.org~ と ~lecture.org~ にある (同じ名前のマクロを文書に書いても共通の方が使われる)．見た目は ~$back-link-font-size~，~$back-link-top~，~$back-link-right~，~$back-link-space~ (題の右端の空き) |
+| 文書の中のリンク             | ~[[#名前][文字]]~．名前は見出しの ~:QUARTO_ATTR: {#名前}~ か ~:CUSTOM_ID:~，ブロックの ~:id~．見出しの文で ~[[*見出し][文字]]~ でもよい．スライドではその頁，PDF ではその場所へ飛ぶ．名前が見つからないと書き出しのときに「注意: リンクの先 …」と出る |
 | 節が多い講演の節扉           | 節が 8 個を超えると一覧の文字が自動で縮む (~$toc-fit-items~，下限 ~$toc-min-font-size~ 0.8em)．それでも収まらなければ縦にスクロール (~$toc-max-height~ 600px．section-toc.scss) |
 | 文字・数式の大きさ           | ~#+begin_text-85~ … ／ ~#+begin_math-80~ … ／ 見出しに ~{.text-90}~                                  |
 | callout の大きさ             | ~#+begin_callout-note :title "定義" :class "text-85"~                                                |
@@ -203,6 +205,7 @@ yaml は講演と講義で 1 つずつ (~talk.yaml~ / ~lecture.yaml~)．書き�
 | 例・定理                     | ~#+ATTR_QUARTO: :id exm-…~ を付けた ~#+begin_exm~ (~#+begin_example~ は使えない)．定理は ~thm-~ ・補題 ~lem-~ ・系 ~cor-~ ・定義 ~def-~ |
 | 定理の題の数式               | ~:title "関数空間 $C[0,1]$"~ のようにそのまま書く (~\(…\)~ でもよい．~\~ を重ねたり ~[ ]~ を避けたりしなくてよい) |
 | PDF だけの LaTeX (行内)      | ~@@latex:\index{ふごうか@符号化}@@~ (索引など)．html とスライドには出ない．段落なら ~#+begin_export latex~ |
+| Quarto の書き方をそのまま (行内) | ~@@quarto:[文字]{.muted}@@~ (~@@markdown:…@@~，~@@md:…@@~ も同じ)．段落なら ~#+begin_export markdown~ |
 | 行内数式の直後の数字         | ~\(x\)2~ はそのまま書いてよい (書き出しで ~$x$<!---->2~ にする) |
 | コードを実行しない文書       | ~#+QUARTO_EXEC: no~ (R や Python のブロックも表示だけ)．言語を並べれば (~python ojs~) その言語だけを実行する．ブロックごとの ~#+ATTR_QUARTO: :exec yes~ / ~no~ が優先．~#+SETUPFILE:~ で読む設定にも書ける |
 | コードの行数 (スライド)       | 12 行を超えるとスクロール．ブロックごとに変えるときは，実行するチャンクは ~#+ATTR_QUARTO: :class-source code-lines-8~ (チャンクオプションの class-source になる)，表示だけのブロック (~:exec no~ や yaml など) は ~#+ATTR_QUARTO: :class code-lines-8~ (~{.python .code-lines-8}~ になる)．上限なしは ~code-lines-none~ |

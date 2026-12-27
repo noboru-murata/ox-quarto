@@ -988,6 +988,17 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - 確かめ (クラウド): 素の LaTeX，longtable v4.19 と，v4.28 の ~\LT@start~ を載せたもの．handout-latex・note・report-latex を luatexja で組み，段落の数を数えた．
   (クラウドでも ~apt-get install texlive-lang-japanese~ で luatexja が入り，和文の PDF を組める)
 
+** 本編と付録を結ぶリンク，文書の中のリンク (2026-12-27)
+- 講演の案件から ISSUES: 「付録 A」から付録の頁へ，題の右上の「本編へ戻る」から元の頁へ，を案件ごとのマクロ (生の html) で書いていた．
+- 文書の中のリンク (ox-quarto-ext-link.el，-headline.el): ~:CUSTOM_ID:~ は ox-md が見出しの前に ~<a id>~ の行を置くので 1 つ前の頁に入っていた．見出しの属性 ~{#名前}~ に移した．
+  ~:QUARTO_ATTR:~ の ~{#名前}~ は org が知らない名前なので ~[[#…]]~ が (文字ごと) 消えていた．見出しの属性から探し，見つからなくてもリンクは残して知らせる．
+- ~@@quarto:…@@~ ~@@markdown:…@@~ ~@@md:…@@~ は ox-md 由来で捨てられていた．そのまま書く．
+- マクロ ~app~ と ~back~ を talk.org と lecture.org に．SETUPFILE のマクロは文書のマクロより優先されるので，案件に前の 2 行が残っていても新しい形になる．
+- 「本編へ戻る」だけの段落は ~position: absolute~ にして流れから外す (parts.scss の ~.back-link~)．リンクだけを absolute にすると，空の段落の余白が残って中身がずれていた．
+  題には右端に ~$back-link-space~ の空きを取り，長い題は重ならずに折り返す．
+- 確かめ (クラウド，Chromium): サブタイトル・一覧・callout・~:fill "demo"~・~:fill "rest"~・長い題の 6 頁で，置く前と中身の位置が同じ (pin size-90 calm と，deck なし)．
+  リンクで行き来できる．~?print-pdf~ でも同じ所に文字が出る．handout-latex の PDF では ~\hyperref~ になる．講義の本 77 章の qmd は前と同じ．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．

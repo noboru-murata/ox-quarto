@@ -95,7 +95,8 @@
 ;; ■ @@latex:…@@ (2026-12-25)
 ;;
 ;;   行内の @@latex:…@@ (@@tex:…@@) も本体では捨てられる (ox-md 由来)。`…`{=latex} にする。
-;;   PDF でだけ効く (索引の \index{…} など)。@@html:…@@ と @@markdown:…@@ は従来どおり。
+;;   PDF でだけ効く (索引の \index{…} など)。@@html:…@@ は従来どおり。
+;;   @@quarto:…@@ (@@markdown:…@@，@@md:…@@) は中身をそのまま qmd に書く (2026-12-27)。
 ;;
 ;; ■ #+begin_center
 ;;
@@ -432,17 +433,20 @@ abstract: | として入れる (front matter の yaml にもとからある abst
 ;;; export snippet: @@latex:…@@ を `…`{=latex} に
 
 (defun ox-quarto-ext-export-snippet (snippet contents info)
-  "@@latex:…@@ (@@tex:…@@) を行内の raw `…`{=latex} にする。ほかは ox-md のまま。
-空の @@latex:@@ (強調の区切りに使う) は何も出さない。"
-  (if (member (upcase (symbol-name (org-export-snippet-backend snippet)))
-              ox-quarto-ext-raw-types)
-      (let ((v (or (org-element-property :value snippet) "")) (n 0) (i 0))
-        (while (string-match "`+" v i)
-          (setq n (max n (- (match-end 0) (match-beginning 0))) i (match-end 0)))
-        (if (string-empty-p v) ""
+  "@@latex:…@@ (@@tex:…@@) を行内の raw `…`{=latex} に，@@quarto:…@@ (@@markdown:…@@，@@md:…@@) はそのまま。
+ほかは ox-md のまま。空の @@latex:@@ (強調の区切りに使う) は何も出さない。"
+  (let ((backend (org-export-snippet-backend snippet))
+        (v (or (org-element-property :value snippet) "")))
+    (cond
+     ((memq backend '(quarto markdown md)) v)
+     ((not (member (upcase (symbol-name backend)) ox-quarto-ext-raw-types))
+      (org-export-with-backend 'md snippet contents info))
+     ((string-empty-p v) "")
+     (t (let ((n 0) (i 0))
+          (while (string-match "`+" v i)
+            (setq n (max n (- (match-end 0) (match-beginning 0))) i (match-end 0)))
           (let ((f (make-string (1+ n) ?`)) (sp (if (> n 0) " " "")))
-            (concat f sp v sp f "{=latex}"))))
-    (org-export-with-backend 'md snippet contents info)))
+            (concat f sp v sp f "{=latex}")))))))
 
 (defun ox-quarto-ext-center-block (_center-block contents _info)
   "Turn a CENTER-BLOCK into a markdown div `::: {.text-center}'."

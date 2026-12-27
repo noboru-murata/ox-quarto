@@ -48,6 +48,10 @@
   :type '(choice string (const nil))
   :group 'ox-quarto-ext)
 
+;; (2b) [[#名前][…]] や [[*見出し][…]] で指した見出しには，その名前を {#名前} で付ける (2026-12-27)．
+;;     名前は :CUSTOM_ID:，または :QUARTO_ATTR: の {#名前}．ox-md は見出しの前に <a id> の行を置くので，
+;;     スライドではリンクが 1 つ前の頁へ飛んでいた．
+
 ;; (3) :answer: タグの付いた見出しは，その節 (頁) ごと解答にする (2026-12-05)．
 ;;     front matter に answers: true があるときだけ出る (Quarto の条件付きの内容．
 ;;     #+begin_answer と同じ．ox-quarto-ext-block.el)．
@@ -85,6 +89,20 @@
           out))
     out))
 
+(defun ox-quarto-ext-headline--anchor-to-attr (out attr)
+  "OUT の見出しの前の <a id=\"名前\"></a> を外し，(OUT . ATTR) を返す。ATTR には #名前 を足す。
+ox-md は参照された見出しの前に行を置いて目印にするが，スライドではその行が 1 つ前の頁の終わりに入り，
+リンクが前の頁へ飛ぶ。ATTR にもとから id があれば足さない (リンクの側がその id を使う。ox-quarto-ext-link.el)。"
+  (if (not (string-match "\\`\n*<a id=\"\\([^\"]+\\)\"></a>\n\n" out))
+      (cons out attr)
+    (let ((id (match-string 1 out))
+          (rest (concat "\n" (substring out (match-end 0)))))
+      (cons rest
+            (cond ((not (org-string-nw-p attr)) (format "{#%s}" id))
+                  ((string-match "\\`[ \t]*{" attr)
+                   (concat "{#" id " " (string-trim-left (substring attr (match-end 0)))))
+                  (t attr))))))
+
 (defun ox-quarto-ext-headline--1 (headline contents info)
   "Transcode HEADLINE, honouring :QUARTO_ATTR: and the notitle tag.
 `org-md-headline' の戻り値は改行で始まることがあるため、先頭一致ではなく
@@ -93,7 +111,12 @@
                    (org-md-headline headline contents info)))
          (attr    (org-element-property :QUARTO_ATTR headline))
          (notitle (member ox-quarto-ext-notitle-tag
-                          (org-export-get-tags headline info))))
+                          (org-export-get-tags headline info)))
+         (moved   (ox-quarto-ext-headline--anchor-to-attr
+                   out (or attr (and notitle ox-quarto-ext-notitle-attr)))))
+    (setq out (car moved))
+    (unless (ox-quarto-ext-headline-attr-id headline)
+      (setq attr (cdr moved)))
     (cond
      ;; タイトルを空にする（属性は :QUARTO_ATTR: 優先、無ければ既定値）
      ((and notitle (string-match "^\\(#+\\) .*$" out))

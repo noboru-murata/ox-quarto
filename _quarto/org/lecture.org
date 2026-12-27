@@ -3,3 +3,6 @@
 #+QUARTO_FRONTMATTER: _quarto/yaml/lecture.yaml
 #+QUARTO_PREVIEW_ARGS: --port 4444 -- render revealjs
 #+QUARTO_RENDER_ARGS: --to revealjs
+# 本編と付録を結ぶリンク: 本編で {{{app(recursion,A)}}}，付録の頁の題のすぐ下に {{{back(annealing)}}} (頁の名前は {#app-recursion}，{#main-annealing})
+#+MACRO: app [[#app-$1][付録 $2]]
+#+MACRO: back @@quarto:[@@[[#main-$1][本編へ戻る]]@@quarto:]{.back-link}@@

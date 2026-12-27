@@ -39,6 +39,8 @@
 //   [説明]{.cap}                       a small grey line under code or a figure ($cap-size)
 //   ::: {.tbl-key} | 表 | :::          the table's first column on one line (org: #+begin_tbl-key)
 //   ::: {.tbl-rowhead} | 表 | :::      the first column looks like the header row (org: #+begin_tbl-rowhead)
+//   [[本編へ戻る](#main-x)]{.back-link} alone in a paragraph: a small link at the top right of the
+//                                       slide, out of the flow (org: {{{back(x)}}}; $back-link-*)
 //   ::: {.absolute .pin-top right=0 pin-top="0"}   pinned to the canvas edge on a
 //   centred slide too (lib/pin.lua; also .pin-bottom / pin-bottom="40")
 // =============================================================================
@@ -65,6 +67,25 @@ $title-qr-caption-size: 13px !default;   // the URL under the code
 $title-qr-padding:      $qr-tile-padding !default;
 
 /*-- scss:rules --*/
+
+// "back to the main slide" link of an appendix slide (org: {{{back(名前)}}} right under the heading; 2026-12-27).
+// Its paragraph leaves the flow, so the slide is laid out as if it were not there. The heading keeps
+// clear of it: a long title wraps instead of running under the link.
+$back-link-font-size: 0.6em !default;
+$back-link-top:       0.4em !default;
+$back-link-right:     0 !default;
+$back-link-space:     6.2rem !default;       // room kept at the right end of the heading
+
+.reveal .slides section > p:has(> .back-link:only-child) {
+  position: absolute; z-index: 2;
+  top: $back-link-top; right: $back-link-right;
+  margin: 0 !important;
+  font-size: $back-link-font-size; line-height: 1.4; white-space: nowrap;
+}
+
+.reveal .slides section:has(> p > .back-link:only-child) > :is(h2, h3) {
+  padding-right: $back-link-space;
+}
 
 // ---- text parts ------------------------------------------------------------
 .reveal .eyebrow {

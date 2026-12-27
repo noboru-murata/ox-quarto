@@ -97,6 +97,13 @@ plot(x, y)
 - 文書ごとの既定は `#+QUARTO_EXEC:` で替える（`no` はどれも実行しない、`python ojs` は並べた言語だけ、`yes` は変数のとおり）。`#+SETUPFILE:` で読む設定にも書け、後に書いた方が効く。ブロックの `:exec` が優先。
 - 値は YAML としてそのまま流れる。空白を含む文字列は引用符ごと書く。
 
+### 文書の中のリンク（`ox-quarto-ext-link.el`・`ox-quarto-ext-headline.el`）
+
+`[[#名前][文字]]` と `[[*見出し][文字]]` を `[文字](#名前)` にする。名前は見出しの `:QUARTO_ATTR: {#名前}` か `:CUSTOM_ID:`、またはブロックの `:id`。
+
+- 指された見出しに id が無ければ `{#名前}` を足す（ox-md は見出しの前に `<a id>` の行を置くので、スライドでは 1 つ前の頁へ飛んでいた）。
+- 名前が見つからないときは、文字とリンクを残したまま、書き出しのときに知らせる。
+
 ### 画像（`ox-quarto-ext-link.el`）
 
 段落に単独で置いた画像リンクを Quarto の図にする。
@@ -144,6 +151,7 @@ callout に空でない `:title` を付けたときは、`:icon` を書かなけ
 
 - `#+ATTR_QUARTO: :class "fig-tall extra"` の引用符が `::: {.scroll ."fig-tall .extra"}` のように残って壊れるのを直す（インラインパラメータと同じ結果になる）。
 - `#+begin_export latex` を Quarto の raw block `` ```{=latex} `` にする（ox-quarto のままでは消える）。PDF では LaTeX として効き、revealjs と html では無視される。
+- 行内の `@@quarto:…@@`（`@@markdown:…@@`、`@@md:…@@`）は中身をそのまま qmd に書く。
 - 行内の `@@latex:…@@` も `` `…`{=latex} `` にする（索引の `\index{…}` など。空の `@@latex:@@` は何も出さない）。
 - 定理の類の `:title` / `:name` の中の数式は `$…$` でも `\(…\)` でもよい。`\` は自動で守り、`[ ]` を含む数式は `${…}$` と括る（Quarto が LaTeX で `\begin{theorem}[名前]` と書くため）。
 
