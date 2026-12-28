@@ -264,6 +264,17 @@ if [ -n "$HUGO" ]; then
   ng "  publish-ext は PUB_EXT_ID が要る" "PUB_EXT_ID" 2030-02-01 publish-ext PUB_ROOT="$HT" HUGO="$HUGO"
   ok "  make publish-ext (同じ講演のフォルダから研究紹介の主題を)" 2030-02-01 publish-ext PUB_ROOT="$HT" HUGO="$HUGO" PUB_EXT_ID=publish-sample-ext "PUB_EXT_FILES=companion.html=report/ext.html ../demo/sample-demo.html=demo/sample-demo.html"
   is "  研究紹介の主題 (kind: intro) ができ，講演の主題と版はそのまま，一覧に拡張版のボタン" sh -c "grep -q '^kind: intro' '$HT/static/publish-sample-ext/meta.yml' && test -f '$HT/static/publish-sample-ext/report/ext.html' -a -f '$HT/static/publish-sample/report/sample-report.html' -a -f '$HT/static/publish-sample/2030-01-15/meta.yml' && grep -q 'href=\"publish-sample-ext/\">拡張版' '$HT/docs/index.html'"
+  # URL を slide/・companion/ に移す (index.html で置く)．前の URL には転送の頁 (moved．2026-12-28)
+  MV="$WORK/sample/publish/meta-ext.yml"
+  mv2() { ok "$1" 2030-02-02 publish-ext PUB_ROOT="$HT" HUGO="$HUGO" PUB_EXT_ID=publish-sample-ext "PUB_EXT_FILES=slide.html=slide/index.html slide-handout.pdf=slide/publish-sample-ext-handout.pdf companion.html=companion/index.html ../demo/sample-demo.html=demo/sample-demo.html"; }
+  printf 'title: 作り物の講演の拡張版\nkind: intro\nrelated: publish-sample\nlicense: CC-BY-NC-4.0\npublish: {notes: false, figures_cleared: true}\nitems:\n  - {kind: slides, path: slide/, label: スライド}\n  - {kind: handout, path: slide/publish-sample-ext-handout.pdf, label: 配布用 PDF}\n  - {kind: report, path: companion/, label: 解説}\nmoved:\n  report/ext.html: companion/\n  talk/ext.html: slide/\n  slide/old.pdf: slide/publish-sample-ext-handout.pdf\n' > "$MV"
+  cp "$HT/static/publish-sample-ext/report/ext.html" "$WORK/ext-old.pdf"; mkdir -p "$HT/static/publish-sample-ext/slide" "$HT/docs/publish-sample-ext/slide"
+  cp "$WORK/ext-old.pdf" "$HT/static/publish-sample-ext/slide/old.pdf"; cp "$WORK/ext-old.pdf" "$HT/docs/publish-sample-ext/slide/old.pdf"
+  mv2 "  slide/ と companion/ に移して出し直す (前は同じ名前の PDF があった)"
+  EXT="$HT/docs/publish-sample-ext"
+  is "  一覧と頁のリンクは slide/・companion/，前の URL の html と PDF は転送の頁" sh -c "grep -q 'href=\"publish-sample-ext/slide/\">スライド' '$HT/docs/index.html' && grep -q 'href=\"companion/\">解説' '$EXT/index.html' && test -f '$EXT/slide/index.html' && grep -q 'location.replace(\"../companion/\"' '$EXT/report/ext.html' && grep -q 'location.replace(\"../slide/\"' '$EXT/talk/ext.html' && grep -q 'location.replace(\"../publish-sample-ext-handout.pdf\"' '$EXT/slide/old.pdf/index.html'"
+  sed -i.bak 's|  talk/ext.html: slide/|  talk/ext.html: nowhere/|' "$MV"
+  ng "  moved の行き先が無いと止まる" "公開するファイルにない" 2030-02-02 publish-ext PUB_ROOT="$HT" HUGO="$HUGO" PUB_EXT_ID=publish-sample-ext "PUB_EXT_FILES=slide.html=slide/index.html slide-handout.pdf=slide/publish-sample-ext-handout.pdf companion.html=companion/index.html ../demo/sample-demo.html=demo/sample-demo.html"
   rm -rf "$HT/static/publish-sample-ext"
   # 研究紹介・論文解説 (kind: intro / paper．2026-12-07)
   I="$HT/static/intro-sample"; P="$HT/static/paper-sample"; mkdir -p "$I/talk" "$P/talk"

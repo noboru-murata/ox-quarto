@@ -221,9 +221,9 @@ ext-init:
 	  echo "PUB_ID    := $(EXT_ID)"; \
 	  echo "PUB_META  := ../publish/meta-ext.yml"; \
 	  echo "# スライドの配付版・配布用 PDF・解説．デモを使うなら ../demo/x.html=demo/x.html を足す (講演と同じ並び)"; \
-	  echo "PUB_FILES := \$$(TALK).html=talk/\$$(PUB_ID).html \\"; \
-	  echo "             \$$(TALK)-handout.pdf=talk/\$$(PUB_ID)-handout.pdf \\"; \
-	  echo "             \$$(if \$$(REPORT),\$$(REPORT).html=report/\$$(PUB_ID)-companion.html \$$(REPORT).pdf=report/\$$(PUB_ID)-companion.pdf)"; \
+	  echo "PUB_FILES := \$$(TALK).html=slide/index.html \\"; \
+	  echo "             \$$(TALK)-handout.pdf=slide/\$$(PUB_ID)-handout.pdf \\"; \
+	  echo "             \$$(if \$$(REPORT),\$$(REPORT).html=companion/index.html \$$(REPORT).pdf=companion/\$$(PUB_ID)-companion.pdf)"; \
 	  echo "include _quarto/mk/talk.mk"; \
 	} > $(EXT_DIR)/Makefile
 	@echo "  $(EXT_DIR)/Makefile"
@@ -243,10 +243,10 @@ ext-init:
 	  echo "  notes: false"; \
 	  echo "  figures_cleared: false   # 他人の図の引用を確かめてから true"; \
 	  echo "items:"; \
-	  echo "  - {kind: slides,     path: talk/$(EXT_ID).html,           label: スライド}"; \
-	  echo "  - {kind: handout,    path: talk/$(EXT_ID)-handout.pdf,    label: 配布用 PDF}"; \
-	  echo "  - {kind: report,     path: report/$(EXT_ID)-companion.html, label: 解説}"; \
-	  echo "  - {kind: report-pdf, path: report/$(EXT_ID)-companion.pdf,  label: 解説 (PDF)}"; \
+	  echo "  - {kind: slides,     path: slide/,                         label: スライド}"; \
+	  echo "  - {kind: handout,    path: slide/$(EXT_ID)-handout.pdf,    label: 配布用 PDF}"; \
+	  echo "  - {kind: report,     path: companion/,                     label: 解説}"; \
+	  echo "  - {kind: report-pdf, path: companion/$(EXT_ID)-companion.pdf, label: 解説 (PDF)}"; \
 	} > "$(dir $(PUB_META))meta-ext.yml"; echo "  $(dir $(PUB_META))meta-ext.yml (雛形)"; fi
 	@if [ -f ../.gitignore ] && ! grep -q '^ext/' ../.gitignore; then \
 	  { echo "# 拡張版 (ext/．talk.mk の make ext-init が足した)"; grep '^$(notdir $(CURDIR))/' ../.gitignore | sed 's|^$(notdir $(CURDIR))/|ext/|'; } >> ../.gitignore; \

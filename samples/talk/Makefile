@@ -34,6 +34,13 @@ REPORT := companion
 PUB_ID            := <topic-id>
 PUB_FILES         :=
 # PUB_FILES       := ../demo/<demo>.html=demo/<demo>.html
+# 研究紹介 (kind: intro．版は無い) なら，URL が …/talks/<topic-id>/slide/ と …/companion/ になるように (PUBLISHING.md の 11):
+# PUB_FILES       := $(TALK).html=slide/index.html \
+#                    $(TALK)-handout.pdf=slide/$(PUB_ID)-handout.pdf \
+#                    $(REPORT).html=companion/index.html \
+#                    $(REPORT).pdf=companion/$(PUB_ID)-companion.pdf \
+#                    ../demo/<demo>.html=demo/<demo>.html
+# 学外の講演 (版がある) なら:
 # PUB_EDITION       := YYYY-MM-DD
 # PUB_EDITION_FILES := $(TALK).html=talk/$(PUB_ID).html \
 #                      $(TALK)-handout.pdf=talk/$(PUB_ID)-handout.pdf \

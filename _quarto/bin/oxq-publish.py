@@ -24,6 +24,7 @@
      ノートの断片を --notes-out に書く (check.py が配布用 PDF を調べる)
   4. meta.yml を作って仮置き場に置く
      topic:   原本から editions を除き，id と updated を足す
+              moved (前の URL: 今のパス) があれば，前の URL に転送の頁を置く (2026-12-28)
      edition: 原本の editions[版] に主題の値 (題・ライセンス・publish) を補い，
               edition・topic・date・published・revisions を足す
 
@@ -207,6 +208,42 @@ def write_meta(out: Path, meta: dict, header: str) -> None:
     print("  meta.yml")
 
 
+MOVED_PAGE = """<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<title>移動しました</title>
+<meta name="robots" content="noindex">
+<script>location.replace("{to}" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url={to}"></noscript>
+</head><body><p>この資料は<a href="{to}">新しい場所</a>に移りました．</p></body></html>
+"""
+
+
+def write_moved(out: Path, moved) -> None:
+    """原本の moved: {前のパス: 今のパス} の前のパスに，今のパスへ移る小さな頁を置く．
+
+    ?… と #… (スライドの頁) は引き継ぐ．html でないもの (PDF) は同じ名前のフォルダに index.html を置く
+    (GitHub Pages は …/x.pdf を …/x.pdf/ に回して，その index.html を html として出す)．"""
+    if moved is None:
+        return
+    if not isinstance(moved, dict):
+        die("meta.yml の moved は「前のパス: 今のパス」の並びにする")
+    for old, new in moved.items():
+        o, n = safe_rel(str(old)), safe_rel(str(new))
+        if not re.fullmatch(r"[A-Za-z0-9._/-]+", f"{old}{new}"):
+            die(f"moved のパス ({old}: {new}) は英数字と . _ - / だけにする")
+        if (out / o).exists():
+            die(f"moved の前のパス {old} は今も公開するファイルにある")
+        goal = out / n / "index.html" if str(new).endswith("/") else out / n
+        if not goal.is_file():
+            die(f"moved の今のパス {new} が公開するファイルにない")
+        page = o if o.suffix.lower() == ".html" else o / "index.html"
+        to = os.path.relpath(str(n), str(page.parent)) + ("/" if str(new).endswith("/") else "")
+        (out / page).parent.mkdir(parents=True, exist_ok=True)
+        (out / page).write_text(MOVED_PAGE.format(to=to), encoding="utf-8")
+        print(f"  {old} → {new}  (転送の頁)")
+
+
 def file_set(root: Path) -> set[str]:
     return {p.relative_to(root).as_posix() for p in root.rglob("*")
             if p.is_file() and p.relative_to(root).as_posix() not in GENERATED and p.name not in OS_JUNK}
@@ -226,6 +263,7 @@ def cmd_topic(a: argparse.Namespace) -> None:
             die(f"主題の部分に版の名前の形 ({top}) のフォルダは置けない: {spec}")
     notes_public = bool((src.get("publish") or {}).get("notes", False))
     copy_files(a.files, out, notes_public, a.notes_out, a.dist_dir)
+    write_moved(out, src.get("moved"))
     meta = {k: v for k, v in src.items() if k != "editions"}
     meta["id"] = a.id
     meta["updated"] = today_()
