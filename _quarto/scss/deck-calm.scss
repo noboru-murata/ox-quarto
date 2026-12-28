@@ -31,5 +31,6 @@ $callout-bg-caution:   #EFF2F5 !default;
 // 講演 (talk-base) の地: 役割の色相のパステルの彩度と明度
 $talk-callout-pastel-s: 22% !default;
 $talk-callout-pastel-l: 95% !default;
+$talk-callout-band-dark: 4% !default;   // 題の帯を地より少し濃く (地が淡いので，ほかの配色の 2% より強めに．2026-12-29)
 
 /*-- scss:rules --*/

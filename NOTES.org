@@ -999,6 +999,12 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - 確かめ (クラウド，Chromium): サブタイトル・一覧・callout・~:fill "demo"~・~:fill "rest"~・長い題の 6 頁で，置く前と中身の位置が同じ (pin size-90 calm と，deck なし)．
   リンクで行き来できる．~?print-pdf~ でも同じ所に文字が出る．handout-latex の PDF では ~\hyperref~ になる．講義の本 77 章の qmd は前と同じ．
 
+** 講演の callout の題の帯を地より少し濃く (2026-12-29)
+- 2026-10-21 から題の帯は地と同じ色だった．ユーザーの相談で，帯だけ明度を 2・4・7 下げた 3 案を lavender + calm と indigo で並べて比べ，calm は 4，ほかの配色は 2 に決めた
+  (calm は地が淡いので強めでも静か．彩度の高い配色では同じ差でも帯が強く見える．7 は箱の多い頁で横縞が目立つ)．
+- talk-base.scss の ~$talk-callout-band-dark~ (2%)，deck-calm.scss で 4%．暗い palette (dracula) は mix なので ~$talk-callout-band-mix~ を 9% → 11%．講義 (lecture) は変わらない．
+- 題の文字と帯のコントラストは少し下がる (試作の calm の緑で 3.8 → 3.6)．大きな太字の目安の 3 は保つ．Quarto が題を少し透かして描くのは今のまま．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
