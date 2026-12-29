@@ -1,13 +1,30 @@
 /*-- scss:defaults --*/
 // section-toc — 梗概スライドと節扉の一覧 (lib/section-toc.lua が作る) の見た目
 // palette の変数に依存しないので，どの theme にも足せる．色は文字色の濃淡だけで付ける．
+// 節扉の形は 3 つ (lua の section-toc: near / split / list)．
+// near (既定): 今の節を頁の中央に大きく，前後は離れるほど小さく薄く．下に進み具合の線
+$toc-near-current-size: 1.75em !default;
+$toc-near-sizes:     (1.05em, 0.95em, 0.86em, 0.78em, 0.72em) !default;   // 1 つ隣，2 つ隣，… の大きさ
+$toc-near-opacities: (0.62, 0.44, 0.3, 0.2, 0.13) !default;               // 同じく薄さ
+$toc-near-gap:       0.75em !default;    // 今の節と隣の節の間 (本文の字の大きさで)
+$toc-near-line:      1.62 !default;      // 前後の節の行の送り
+$toc-near-indent:    4.2em !default;     // 左端からの位置
+$toc-near-height:    640px !default;     // 一覧の箱の高さ (頁の高さ 700px に合わせた．この中央に今の節，下端に線)
+$toc-bar-width:      450px !default;
+$toc-bar-height:     5px !default;       // 0 で線なし
+// split: 左に小さな一覧，右に今の節の番号・題・summary
+$toc-split-side:       34% !default;     // 左の一覧の幅
+$toc-split-side-size:  0.72em !default;
+$toc-split-fit-items:  16 !default;      // 節がこの数を超えたら左の一覧の文字を縮める
+$toc-split-title-size: 1.65em !default;
+// list: 全部の節を同じ大きさで
 $toc-font-size:      1.25em !default;  // 節扉の一覧
 $toc-other-opacity:  0.35 !default;     // 当該節以外の薄さ
 $overview-font-size: 1.15em !default; // 梗概スライドの一覧
 $overview-summary-size: 0.75em !default;
 $overview-max-height:  600px !default;  // 梗概の高さの頭打ち (超えたら縦にスクロール．頁の高さ 700px の講演で見出しなし)
 $toc-item-gap:       0.6em !default;   // 一覧の行間 (項目の上下の余白)
-// 節扉の一覧が頁に収まるように (2026-12-22): 節がこの数を超えたら文字を $toc-font-size × $toc-fit-items / 節の数 に縮める．
+// 節扉の一覧 (list) が頁に収まるように (2026-12-22): 節がこの数を超えたら文字を $toc-font-size × $toc-fit-items / 節の数 に縮める．
 // 1050×700 の講演で 1.25em の一覧は 1 節あたり約 72px なので，8 節 (約 580px) まではそのまま．下限は $toc-min-font-size で，
 // それでも収まらなければ $toc-max-height で縦にスクロール．
 $toc-fit-items:      8 !default;
@@ -15,7 +32,65 @@ $toc-min-font-size:  0.8em !default;
 $toc-max-height:     600px !default;
 
 /*-- scss:rules --*/
-.reveal .slides section .section-toc {
+.reveal .slides section .section-toc.toc-near {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);   // 上下が同じ高さなので，今の節は 1 行でも 2 行でも頁の中央
+  height: $toc-near-height;
+  margin: 0;
+  padding-left: $toc-near-indent;
+  text-align: left;
+  // 今の節の題が 3 行以上などで入り切らないときは，遠い節から切れる (下は進み具合の線にかからないよう少し空ける)
+  .toc-before, .toc-after { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .toc-before { justify-content: flex-end; margin-bottom: $toc-near-gap; margin-top: 0.4em; }
+  .toc-after  { margin-top: $toc-near-gap; margin-bottom: 0.4em; }
+  ul { flex: none; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0; padding: 0; line-height: $toc-near-line; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  li::before { content: none; }
+  @for $d from 1 through 5 {
+    li:has(> .toc-d#{$d}) { font-size: nth($toc-near-sizes, $d); opacity: nth($toc-near-opacities, $d); }
+  }
+  .toc-now { font-size: $toc-near-current-size; font-weight: 700; line-height: 1.25; }
+  .toc-current { display: block; position: relative; }
+  // 目印は題と同じ色の小さな四角 (list と同じ)
+  .toc-current::before {
+    content: ""; position: absolute; left: -0.72em; top: 50%; width: 0.36em; height: 0.36em; margin-top: -0.18em;
+    border-radius: 0.1em; background: currentColor;
+  }
+  .toc-bar {
+    position: absolute; bottom: 0; left: 50%; width: $toc-bar-width; margin-left: calc(#{$toc-bar-width} / -2);
+    display: flex; gap: 7px;
+    i { flex: 1; height: $toc-bar-height; border-radius: 3px; background: currentColor; opacity: 0.18; }
+    i.done { opacity: 0.42; }
+    i.now  { opacity: 1; }
+  }
+}
+// 見出しも出す節扉 ({.show-title}) では，見出しの分だけ低く
+.reveal .slides section:not(.notitle) > .section-toc.toc-near { height: calc(#{$toc-near-height} - 150px); }
+
+.reveal .slides section .section-toc.toc-split {
+  display: flex; align-items: center; gap: 2em;
+  margin: 0; text-align: left;
+  .toc-side {
+    flex: 0 0 $toc-split-side; min-width: 0;
+    max-height: $toc-max-height; overflow: hidden auto;
+    font-size: $toc-split-side-size;
+    font-size: min(#{$toc-split-side-size}, calc(#{$toc-split-side-size} * #{$toc-split-fit-items} / var(--toc-n, 1)));
+  }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0.55em 0; padding: 0; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  li::before { content: none; }
+  .toc-other { opacity: 0.45; }
+  .toc-current { font-weight: 700; }
+  .toc-main { flex: 1; min-width: 0; border-left: 3px solid currentColor; padding: 0.3em 0 0.3em 1.4em; }
+  .toc-count { font-size: 0.9em; opacity: 0.6; }
+  .toc-title { font-size: $toc-split-title-size; font-weight: 700; line-height: 1.3; margin: 0.1em 0 0.3em; }
+  .toc-summary { font-size: 0.95em; line-height: 1.45; opacity: 0.8; }
+}
+
+.reveal .slides section .section-toc.toc-list {
   margin-top: 0;
   font-size: $toc-font-size;
   // 節の数 (lua の --toc-n) が $toc-fit-items を超えたら比例して縮める
@@ -34,7 +109,7 @@ $toc-max-height:     600px !default;
   .toc-other { opacity: $toc-other-opacity; }
   .toc-current { font-weight: 700; }
 }
-.reveal .slides section:has(> .section-toc) { text-align: center; }
+.reveal .slides section:has(> .section-toc.toc-list) { text-align: center; }
 
 .reveal .slides section .section-overview {
   font-size: $overview-font-size;

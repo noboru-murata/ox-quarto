@@ -188,7 +188,7 @@ yaml は講演と講義で 1 つずつ (~talk.yaml~ / ~lecture.yaml~)．書き�
 | 節扉を地色のまま／一覧なし   | ~{.light}~ ／ ~{.no-toc}~ (一覧から外す: ~{.toc-skip}~)                                              |
 | 本編と付録を結ぶリンク       | 頁に名前を付け (~:QUARTO_ATTR: {#app-recursion}~，~{#main-annealing}~)，本編では ~{{{app(recursion,A)}}}~ (「付録 A」のリンク)，付録の頁では題のすぐ下に 1 行で ~{{{back(annealing)}}}~ (題の右上に小さな「本編へ戻る」．中身の位置は変わらない)．マクロは ~_quarto/org/talk.org~ と ~lecture.org~ にある (同じ名前のマクロを文書に書いても共通の方が使われる)．見た目は ~$back-link-font-size~，~$back-link-top~，~$back-link-right~，~$back-link-space~ (題の右端の空き) |
 | 文書の中のリンク             | ~[[#名前][文字]]~．名前は見出しの ~:QUARTO_ATTR: {#名前}~ か ~:CUSTOM_ID:~，ブロックの ~:id~．見出しの文で ~[[*見出し][文字]]~ でもよい．スライドではその頁，PDF ではその場所へ飛ぶ．名前が見つからないと書き出しのときに「注意: リンクの先 …」と出る |
-| 節が多い講演の節扉           | 節が 8 個を超えると一覧の文字が自動で縮む (~$toc-fit-items~，下限 ~$toc-min-font-size~ 0.8em)．それでも収まらなければ縦にスクロール (~$toc-max-height~ 600px．section-toc.scss) |
+| 節扉の形                     | ~#+QUARTO_OPTIONS: section-toc:split~ のように文書全体で選ぶ．~near~ (既定): 今の節を中央に大きく，前後 5 節を離れるほど小さく薄く，下に進み具合の線．~split~: 左に全部の節の小さな一覧，右に今の節の番号・題・~summary~．~list~: 全部の節を同じ大きさで並べ，今の節だけ濃く (2026-12-29 までの形．8 節を超えると文字が縮む)．大きさ・薄さ・線は section-toc.scss の ~$toc-near-*~，~$toc-split-*~，~$toc-bar-*~ (線を消すなら ~$toc-bar-height: 0~) |
 | 文字・数式の大きさ           | ~#+begin_text-85~ … ／ ~#+begin_math-80~ … ／ 見出しに ~{.text-90}~                                  |
 | callout の大きさ             | ~#+begin_callout-note :title "定義" :class "text-85"~                                                |
 | callout のアイコンと帯       | ~:title~ を付けた callout は自動でアイコンなし (どの形式でも)．残すなら ~:icon true~．題の無い ~callout-*~ は自動で minimal (帯もアイコンもなく，種類の色の線と地だけ)．Quarto の既定 (帯に「ノート」などとアイコン) にするなら ~:icon true~．例は ~samples/org/report-sample.org~ |

@@ -35,7 +35,7 @@
 * COMMENT メモ
 - 講演の資料から，機能を含むスライドを抜き出したもの
 - 梗概 {.overview}: 第 1 階層の見出しと summary 属性から一覧を自動で作る (_quarto/lib/section-toc.lua)
-- 節扉: 第 1 階層の見出し．現在の節を強調した一覧になる (題を出す {.show-title}，一覧なし {.no-toc}，地色 {.light})
+- 節扉: 第 1 階層の見出し．今の節を中央に大きく，前後の節を薄く並べる．ほかの形は #+QUARTO_OPTIONS: section-toc:split (左に一覧，右に今の節と summary) か list (全部を並べる) (題を出す {.show-title}，一覧なし {.no-toc}，地色 {.light})
 - 引用したスライドでは脚注欄に書誌が出る (3 件以上は出さない．{.no-cite-aside} / {.cite-aside})
 - 発表者ノートは #+begin_notes (S キーで表示)
 - 大きな数値は #+begin_kpi，列の間の矢印は :class "flow-arrow"，callout の格子は #+begin_callouts，定式化の表は {.formulation}

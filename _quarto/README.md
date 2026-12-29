@@ -214,14 +214,16 @@ format:
 :QUARTO_ATTR: {.overview}
 :END:
 
-* フィジカルAI                        ← 節扉: 全節の題を並べ，この節だけ濃く (他は薄く)
+* フィジカルAI                        ← 節扉: この節を中央に大きく，前後の節を薄く
 :PROPERTIES:
 :QUARTO_ATTR: {summary="現実世界で動く AI と，その中で物理の知識が担う役割"}
 :END:
 ```
 
 節扉に一覧を出さない節は `{.no-toc}`，一覧から外す節は `{.toc-skip}`．
-濃淡・大きさは `$toc-other-opacity` (0.35)，`$toc-font-size`，`$overview-font-size` で調整．palette 非依存．
+節扉の形は front matter の `section-toc:` (org は `#+QUARTO_OPTIONS: section-toc:split`) で選ぶ: `near` (既定．今の節を中央に，前後 5 節を離れるほど
+小さく薄く，下に進み具合の線)，`split` (左に全部の節，右に今の節と summary)，`list` (全部の節を同じ大きさで)．
+濃淡・大きさは `$toc-near-*`，`$toc-split-*`，`list` は `$toc-other-opacity`，`$toc-font-size`，梗概は `$overview-font-size` で調整．palette 非依存．
 
 ```yaml
 theme: [..., _quarto/scss/section-toc.scss]
