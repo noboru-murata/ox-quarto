@@ -30,6 +30,8 @@ $pin-top:        16px !default;     // space above the heading (canvas px)
 $pin-bottom:     44px !default;     // kept free at the bottom for the footer line,
                                     // so the footnotes pushed down do not touch it
 
+$pin-box-gap:    0.6em !default;    // kept between the heading and a row of callouts right under it, however
+                                    // full the slide is (the same as the margin of a single callout)
 
 /*-- scss:rules --*/
 
@@ -51,6 +53,17 @@ $pin-bottom:     44px !default;     // kept free at the bottom for the footer li
   &::after { content: ""; display: block; flex: none; }
   > aside:not(.notes) { margin-top: auto; }
   &:has(> aside:not(.notes))::after { display: none; }
+
+  // The free space under the heading (margin auto) shrinks to 0 on a full slide. A callout or a theorem still has
+  // its own margin there, but the callouts of a .callout-row have none (they fill the row), so the row touched
+  // the heading's rule. Give the row that margin when it comes first (also below the {{{back()}}} link, and in a
+  // .text-NN block). Not after a subtitle; {.v-top} has the heading's own margin. (2026-12-29)
+  @if $align != top {
+    > :is(h2, h3) + .columns.callout-row,
+    > :is(h2, h3) + div:not(.columns):has(> .columns.callout-row:first-child),
+    > :is(h2, h3) + p:has(> .back-link:only-child) + .columns.callout-row,
+    > :is(h2, h3) + p:has(> .back-link:only-child) + div:not(.columns):has(> .columns.callout-row:first-child) { margin-top: $pin-box-gap; }
+  }
 
   @if $align == center {
     > h2, > h3 { margin-bottom: auto; }

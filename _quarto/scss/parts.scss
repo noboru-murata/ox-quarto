@@ -86,6 +86,10 @@ $back-link-space:     6.2rem !default;       // room kept at the right end of th
 .reveal .slides section:has(> p > .back-link:only-child) > :is(h2, h3) {
   padding-right: $back-link-space;
 }
+// Quarto puts 0.8em above columns that are the third element of a slide (after the heading and a line of text).
+// The link's paragraph must not count: none when the columns come first, 0.8em when they follow a line of text.
+.reveal .slides .slide > :is(h2, h3) + p:has(> .back-link:only-child) + .columns { margin-block-start: 0; }
+.reveal .slides .slide > :is(h2, h3) + p:has(> .back-link:only-child) + * + .columns { margin-block-start: 0.8em; }
 
 // ---- text parts ------------------------------------------------------------
 .reveal .eyebrow {

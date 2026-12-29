@@ -1005,6 +1005,16 @@ _quarto 以下のテーマと仕組みに加えた変更と，そのときの判
 - talk-base.scss の ~$talk-callout-band-dark~ (2%)，deck-calm.scss で 4%．暗い palette (dracula) は mix なので ~$talk-callout-band-mix~ を 9% → 11%．講義 (lecture) は変わらない．
 - 題の文字と帯のコントラストは少し下がる (試作の calm の緑で 3.8 → 3.6)．大きな太字の目安の 3 は保つ．Quarto が題を少し透かして描くのは今のまま．
 
+** pin の頁で，見出しの線と並べた callout の間に最低限の隙間を (2026-12-29)
+- 講演の案件から ISSUES: 中身の多い頁で，~.callout-row~ (callout 1 つずつの columns) の上端が見出しの下線にくっつく．
+- pin の見出しの下の隙間は ~margin-bottom: auto~ だけなので，余りが無いと 0 になる．callout や定理は自分の上の余白 (0.6em) が残るが，
+  ~.callout-row~ の中の callout は列の高さいっぱいにするため余白を 0 にしている．見出しのすぐ下の並びにだけ ~$pin-box-gap~ (0.6em) を付けた (deck-pin.scss)．
+  ~.text-NN~ で包んだ並びと，「本編へ戻る」の下の並びも同じ．箇条書きは文字の上に行の余白があるので足していない．
+- ついでに直した: Quarto の既定に ~.columns:nth-child(3)~ の上を 0.8em 空ける規則があり，「本編へ戻る」の段落も数えるので，columns で始まる頁の中身が 11〜22px 動いていた
+  (2026-12-27 の確かめは columns で始まる頁を見ていなかった)．parts.scss で，戻るリンクを数えないようにした．
+- 確かめ (クラウド，Chromium，lavender・pin・size-90・calm): 中身が下まで埋まった頁で隙間 0 → 16px．columns (列の中に文もあるもの)，callout 1 つ，格子，定理，箇条書き，文，表，
+  サブタイトルの下，v-top，デモは前と同じ位置．組み上がった 8 つの講演の配付版に規則だけを足すと，該当する 17 頁の中身が 6〜9px 下がり，はみ出す頁は無い．
+
 * 文献
 - 文献ファイルはプロジェクトごとに 1 つ (例: ~talk/talk.bib~)．全体の Zotero 書き出し (~notes/library.bib~) から使う分だけ抜き出し，abstract / file / keywords / urldate を除く．足りない文献はプロジェクトの bib に追記し，後で Zotero に登録する．
 - ~library.bib~ のキーに ~<~ ~>~ があると pandoc が読めない．漢字のキーも避ける．
